@@ -435,6 +435,19 @@ details.txs ol{margin:.2rem 0 .2rem 1.5rem;padding:0}
 .status.tor p{margin:.2rem 0}
 .status.tor .note{font-size:.875rem}
 
+/* The hidden admin menu (admin.js) */
+section.admin{border:1px dotted var(--rule);padding:.6rem .8rem;margin:.6rem 0}
+section.admin label{display:block;margin-top:.5rem}
+section.admin input,section.admin textarea{font:.875rem var(--mono);width:min(100%,46ch);box-sizing:border-box}
+section.admin textarea{word-break:break-all}
+ul.admin-codes{list-style:none;padding:0}
+ul.admin-codes code{font-family:var(--mono)}
+
+/* The confirm before a wallet extension connects (wallet-warn.js) */
+.wallet-warn{border:1px solid var(--ink);padding:.6rem .8rem;margin:.6rem 0;background:var(--card)}
+.wallet-warn h2{margin:.1rem 0 .4rem;font-size:1rem}
+.wallet-warn button{margin:.3rem .4rem .3rem 0}
+
 .am-a{position:relative;display:inline-block;text-align:left;color:var(--ink);
 font:400 min(calc(20rem / 28.8),calc((100vw - 32px) / 28.8))/1.15 "JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-variant-ligatures:none;
 content-visibility:auto;contain-intrinsic-size:auto 28.8em auto 11.5em}

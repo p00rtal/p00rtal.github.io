@@ -19,6 +19,8 @@ import { qrSvg } from './qr.js';
 import { payCandidates, resumeDecision, resumeWords, oneAtATime, withRetry, RETRY_DELAYS_S, RETRY_LINE, entryFillState, claimStep, claimedWords, isBadStatus, noOrderLine, KIT_WAIT_S, onlyOne, ticker as everySecond, p00lNotesLine, p00lWaitLine, faucetStop, scanRanges, splitLarge, historyLine, p00lScanLine, p00lLoadLine, exitPayment, exitSeen, exitAmounts, backAmounts, haltLine, stripsOf, ENTRY_PASSING, entryStepOf, nextPressWhy } from './resume.js';
 import { FEATURES, soonList, soonMark, soonGuard } from './soon.js';
 import { backendFetch, torConfigure, onTorStatus, torRetry, torWorker, newJourney } from './torjs-transport.js';
+import { badgeTaps, adminView } from './admin.js';
+import { guardedConnect } from './wallet-warn.js';
 import { tx as txM, addr as adM, ztx, txs as txsM, fill, rawOf, plain as unmark, setExplorers, explorerOf, onCopy, NOTE as LINKS_NOTE } from './links.js';
 
 const q = new URLSearchParams(location.search);
@@ -806,13 +808,22 @@ function renderWallets() {
   for (const w of list) {
     const b = el('button', `connect ${w.info.name}`, { type: 'button', 'data-wallet': w.info.uuid });
     b.addEventListener('click', () => {
-      busy = connectWallet(w).catch(fail).then(() => {
+      // A wallet extension's traffic leaves this tab's Tor: the confirm first, its default the tab key.
+      busy = guardedConnect(w, { doc: document, host: $('wallets').parentElement, connect: connectWallet, instead: walletInstead }).catch(fail).then(() => {
         if (G.on) guide();
       });
     });
     box.append(b);
   }
   if (list.length === 0) box.append(el('p', 'No browser wallet found in this browser: use the key from your words.', { class: 'why' }));
+}
+
+/** The confirm's default: the key from the words, made here if there are none yet. */
+function walletInstead() {
+  if (S.words) return setSigner(tabSigner());
+  const b = $('b-make');
+  if (b.scrollIntoView) b.scrollIntoView({ block: 'center' });
+  b.focus();
 }
 
 async function connectWallet(w) {
@@ -980,6 +991,33 @@ function faucetBusy(on) {
 /** The faucet's base path: config.json's `faucet`; outside the local test, this site's /faucet. */
 function faucetBase() {
   return cfg.faucet || (dev ? null : '../faucet');
+}
+
+// ---- the hidden admin menu (admin.js): invite codes from the founder's own device
+
+let adminMenu = null;
+let adminJourney = null;
+let hashBeforeAdmin = '';
+function adminOpen() {
+  if (!adminMenu) adminMenu = adminView({ doc: document, host: $('admin'), sdk, faucet: !!faucetBase(), post: adminPost });
+  adminMenu.open();
+}
+/** The signed request, through the same transport as every backend request (onion, tor-js or
+ *  the Android app's Tor), on a circuit of its own. The reply goes to the menu only: no report,
+ *  no TAB note, no log. */
+async function adminPost(path, body) {
+  if (!adminJourney) adminJourney = `admin-${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+  const r = await backendFetch(`${faucetBase()}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }, { journey: adminJourney });
+  return { status: r.status, json: await r.json().catch(() => null) };
+}
+/** #admin opens the menu and leaves the address as it was before. */
+function adminReadLink() {
+  if (location.hash !== '#admin') {
+    hashBeforeAdmin = location.hash;
+    return;
+  }
+  history.replaceState(null, '', location.pathname + location.search + hashBeforeAdmin);
+  adminOpen();
 }
 
 /** Takes a code from the address (`#r=<code>`) into memory and the fragment out of the address. */
@@ -5760,6 +5798,9 @@ async function auto(mode) {
     const b = $('wallets').querySelector('button');
     if (!b) throw new Error('no EIP-6963 wallet announced');
     b.click();
+    // The confirm shows first (wallet-warn.js); the gate takes "connect anyway".
+    await check('keys', 'a wallet extension is confirmed before it is asked anything', !!$('wallet-warn') && document.activeElement === $('wallet-warn-tab'), $('wallet-warn') ? $('wallet-warn-h').textContent : 'no confirm');
+    $('wallet-warn-connect').click();
     await busy;
     await check('keys', 'EIP-6963 wallet connected', S.signer && S.signer.wallet, S.signer && S.signer.kind);
   }
@@ -7032,9 +7073,12 @@ async function main() {
   // B3: a code in the link (#r=<code>) is read into memory before the views route on the address.
   badgeReadLink();
   faucetReadLink();
+  adminReadLink();
+  badgeTaps($('stage-badge'), adminOpen);
   window.addEventListener('hashchange', () => {
     badgeReadLink();
     faucetReadLink();
+    adminReadLink();
   });
   faucetCodeShow();
   if (q.get('testwallet') === 'anvil' && dev) {

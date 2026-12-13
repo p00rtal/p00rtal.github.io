@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="light dark">
 <title>p00rtal demo app</title>
 <link rel="icon" href="../brand/p00rtal-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="app.css" integrity="sha384-MrPTf0gooOrF8HLLnX5k+g4S3Tep5BVVkyOJJJ8dbYPNeDn/55SAs608P17YqkLl">
+<link rel="stylesheet" href="app.css" integrity="sha384-+XcmbN9Ix1istO+/w1zOm2rr7/eTTNqe0ek7YJ5t8fHBAscfuyco6a939x8sD/py">
 </head>
 <body>
 <a class="skip" href="#main">skip to the app</a>
@@ -18,12 +18,14 @@
 <div class="g-head" id="g-head" hidden><span class="badge" id="g-net" title="the chain this page is on"></span><button id="g-connect" class="pill" type="button" aria-controls="g-panel" aria-expanded="false">connect wallet</button></div>
 <nav aria-label="views"><span id="nav-views"><a href="#trip" data-v="trip">round trip</a> · <a href="#pools" data-v="pools">p00ls</a> · <span id="nav-names"><a href="#names" data-v="names">names</a> · </span><span id="nav-chains" hidden><a href="#chains" data-v="chains">chains</a> · </span><a href="#explorer" data-v="explorer">explorer</a> · </span><button id="b-mode" class="quiet" type="button" role="switch" aria-checked="false" aria-label="advanced: every control">advanced</button> · <button id="b-theme" class="quiet" type="button" aria-label="switch to the night page">night</button></nav>
 </header>
-<p class="status" id="status-line">proof-of-concept demo on test networks · no real funds · run by the project · unaudited · stage: <b>private testnet</b></p>
+<p class="status" id="status-line">proof-of-concept demo on test networks · no real funds · run by the project · unaudited · stage: <b id="stage-badge">private testnet</b></p>
 <p class="note links-note" id="links-note" hidden></p>
 <div class="status tor" id="tor" hidden><p id="tor-line" aria-live="polite"></p><button id="tor-retry" type="button" hidden>try again</button><p class="note" id="tor-who"></p></div>
 <main id="main">
 <p id="boot" class="wait">Loading the SDK into this tab and checking its SHA-256…</p>
 <p id="fatal" class="err" hidden></p>
+<!-- The hidden admin menu (admin.js): the stage badge tapped 7 times within 3 s, or #admin. -->
+<section id="admin" class="admin" hidden aria-labelledby="h-admin"></section>
 <!-- W4's bench (?auto=bench), shown on the page so a phone's numbers can be read or screenshotted (gate N-07) -->
 <section id="bench" hidden aria-labelledby="h-bench">
 <h1 id="h-bench">proving in this browser</h1>
@@ -721,6 +723,6 @@
 </div>
 </main>
 <noscript><p>This app needs script. The landing page does not.</p></noscript>
-<script type="module" src="app.js" integrity="sha384-IclWzfiwXnWNQuhlL8hpQEPjfAudxE7vKBM7Z9G0wVur0FNQoetF69fAslhYwv1O"></script>
+<script type="module" src="app.js" integrity="sha384-BCk9RJfaEieEZ07V45wauz2EyFrIpH17tURCBrDUzQJEjCeZS50O9jUFFjte+Nya"></script>
 </body>
 </html>

@@ -1,6 +1,145 @@
 /* @ts-self-types="./p00r_sdk_wasm.d.ts" */
 
 /**
+ * The founder's admin key (`p00r_faucet::admin`; stage: private testnet): it signs
+ * `POST /v1/admin/issue` with ML-DSA-65 alongside Ed25519. Held in WASM memory only; the page
+ * keeps nothing, so the key leaves the tab only sealed under a passphrase ([`AdminKey::seal`])
+ * and comes back with [`AdminKey::open`]. `free()` it when the menu closes.
+ */
+export class AdminKey {
+    static __wrap(ptr) {
+        const obj = Object.create(AdminKey.prototype);
+        obj.__wbg_ptr = ptr;
+        AdminKeyFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        AdminKeyFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_adminkey_free(ptr, 0);
+    }
+    /**
+     * The short fingerprint, `xxxx-xxxx-xxxx-xxxx`.
+     * @returns {string}
+     */
+    fingerprint() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.adminkey_fingerprint(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * A new key from `crypto.getRandomValues`.
+     * @returns {AdminKey}
+     */
+    static generate() {
+        const ret = wasm.adminkey_generate();
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return AdminKey.__wrap(ret[0]);
+    }
+    /**
+     * The signed body (JSON text) of `POST /v1/admin/issue`: `n` codes (1-20) of one `role`
+     * slot each, `ts` unix seconds (the faucet allows ±120 s), a fresh nonce.
+     * @param {number} n
+     * @param {string} role
+     * @param {number} ts
+     * @returns {string}
+     */
+    issueBody(n, role, ts) {
+        let deferred3_0;
+        let deferred3_1;
+        try {
+            const ptr0 = passStringToWasm0(role, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const len0 = WASM_VECTOR_LEN;
+            const ret = wasm.adminkey_issueBody(this.__wbg_ptr, n, ptr0, len0, ts);
+            var ptr2 = ret[0];
+            var len2 = ret[1];
+            if (ret[3]) {
+                ptr2 = 0; len2 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred3_0 = ptr2;
+            deferred3_1 = len2;
+            return getStringFromWasm0(ptr2, len2);
+        } finally {
+            wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+        }
+    }
+    /**
+     * The key from its sealed text and passphrase (Argon2id, 64 MiB: about a second).
+     * @param {string} sealed
+     * @param {string} passphrase
+     * @returns {AdminKey}
+     */
+    static open(sealed, passphrase) {
+        const ptr0 = passStringToWasm0(sealed, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(passphrase, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.adminkey_open(ptr0, len0, ptr1, len1);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return AdminKey.__wrap(ret[0]);
+    }
+    /**
+     * The public key the faucet pins (`p00r-admin-v1:` + hex).
+     * @returns {string}
+     */
+    publicKey() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.adminkey_publicKey(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * The sealed text to keep outside the tab (`p00r-admin-sk-v1:` + hex).
+     * @param {string} passphrase
+     * @returns {string}
+     */
+    seal(passphrase) {
+        let deferred3_0;
+        let deferred3_1;
+        try {
+            const ptr0 = passStringToWasm0(passphrase, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const len0 = WASM_VECTOR_LEN;
+            const ret = wasm.adminkey_seal(this.__wbg_ptr, ptr0, len0);
+            var ptr2 = ret[0];
+            var len2 = ret[1];
+            if (ret[3]) {
+                ptr2 = 0; len2 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred3_0 = ptr2;
+            deferred3_1 = len2;
+            return getStringFromWasm0(ptr2, len2);
+        } finally {
+            wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+        }
+    }
+}
+if (Symbol.dispose) AdminKey.prototype[Symbol.dispose] = AdminKey.prototype.free;
+
+/**
  * A key made in the tab for one faucet code: it redeems the code, asks for the challenge and
  * signs the claim. Held in WASM memory only; dropped (`free()`) after the claim.
  */
@@ -350,6 +489,48 @@ export class TabKey {
     }
 }
 if (Symbol.dispose) TabKey.prototype[Symbol.dispose] = TabKey.prototype.free;
+
+/**
+ * The bytes an admin request signs (hex), from a body's fields: for tests and for reading a
+ * body back. `body` is the JSON text [`AdminKey::issue_body`] returns.
+ * @param {string} body
+ * @returns {string}
+ */
+export function adminSignedMessage(body) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(body, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.adminSignedMessage(ptr0, len0);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * Whether `body`'s two signatures both verify under the public key `public` (`p00r-admin-v1:`).
+ * @param {string} _public
+ * @param {string} body
+ * @returns {boolean}
+ */
+export function adminVerify(_public, body) {
+    const ptr0 = passStringToWasm0(_public, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passStringToWasm0(body, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len1 = WASM_VECTOR_LEN;
+    const ret = wasm.adminVerify(ptr0, len0, ptr1, len1);
+    return ret !== 0;
+}
 
 /**
  * Calldata of any other call or read, by name: `args` holds its arguments by their ABI names
@@ -1516,6 +1697,9 @@ function __wbg_get_imports() {
     };
 }
 
+const AdminKeyFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_adminkey_free(ptr, 1));
 const FaucetKeyFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_faucetkey_free(ptr, 1));

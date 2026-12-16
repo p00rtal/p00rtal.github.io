@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Use the p00rtal flows as library calls. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>Rust SDK · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html" aria-current="page">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>Rust SDK</h1>
+<p>The command line is a thin layer over Rust libraries. Your program can call the same libraries.</p>
+
+<h2 id="crates">The crates</h2>
+<div class="tw"><table><thead><tr><th>Crate</th><th>What it has</th></tr></thead><tbody>
+<tr><td><code>p00r-sdk</code></td><td>Typed data, signing, encoding, names. Pure: no network. With the feature <code>net</code>: the Tor transport, the site's config and its RPC. With <code>tor</code>: a built-in Tor.</td></tr>
+<tr><td><code>p00r-sdk-wasm</code></td><td>Keys from the 24 words, in the module <code>seed</code>. The same crate builds the browser package.</td></tr>
+<tr><td><code>p00r-cli</code></td><td>The flows: <code>pool</code>, <code>desk</code>, <code>name</code>, <code>keyreg</code>, <code>bridge</code>, <code>escrow</code>, <code>zec</code> and <code>mc</code>. The name says "cli", but it is also a library.</td></tr>
+</tbody></table></div>
+<p><strong>None of them is on crates.io.</strong> Each has version 0.0.1 and <code>publish = false</code>. The interfaces can change without notice, so pin a commit.</p>
+
+<h2 id="demo">Start from the demo</h2>
+<p>The quickest start is <code>tools/sdk-demo</code> in the repository. It is one program with every flow, written as an outside integrator would write it. It needs a Tor service on port 9050. It does not start its own.</p>
+<pre tabindex="0" data-lang="sh"><code>git clone https://github.com/p00rtal/p00rtal
+cd p00rtal/tools/sdk-demo
+cargo build --release --locked
+./target/release/p00r-sdk-demo --help
+./target/release/p00r-sdk-demo name-show alice.p00r
+./target/release/p00r-sdk-demo --words-file ~/p00r-words.txt zb-out 0.001
+./target/release/p00r-sdk-demo --words-file ~/p00r-words.txt --yes zb-out 0.001</code></pre>
+<p>Without <code>--yes</code>, a step stops before it signs. The p00l and swap steps read the invite code from <code>P00R_CODE</code>. Make the words file as in <a href="cli.html#keys">Make test keys</a>.</p>
+<p>Then change its <code>src/lib.rs</code>, or copy the folder to <code>tools/my-app</code> in the same clone. The paths to the crates stay correct there.</p>
+
+<h2 id="manifest">Dependencies for your own project</h2>
+<p>This is the demo's manifest. Inside the clone, use these paths:</p>
+<pre tabindex="0" data-lang="file"><code>[package]
+name = "p00r-sdk-demo"
+version = "0.0.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "p00r-sdk-demo (private testnet; unaudited): an integrator's program on the Rust SDK. Every flow of the proof of concept, one subcommand per step (the bridge to shielded ZEC both ways, the p00l, the swap desk, p00rnames, a send between EVM chains), called as library functions with no `p00r` command in between, each step timed. Test coins have no value."
+publish = false
+
+# Standalone, like the crates under crates/. Its lockfile is p00r-cli's: no new third-party crate.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "p00r-sdk-demo"
+path = "src/main.rs"
+
+[dependencies]
+# The core (signing, encoding, decoding; pure) and, with `net`, the transport: SOCKS5h only, or
+# this machine's loopback for local testing, the site's config and its chain relay.
+p00r-sdk = { path = "../../crates/p00r-sdk", features = ["net"] }
+# The words' keys (BIP-39, the EVM keys at m/44'/60'/0'/0/i), as the web app derives them.
+p00r-sdk-wasm = { path = "../../crates/p00r-sdk-wasm" }
+# The flows' client layer (the p00l wallet and its STARK proofs, the Zcash light wallet, the
+# bridge, the swap desk, p00rnames, the multichain journey): the library the `p00r` binary is a
+# shell over. Used as a library only; no `p00r` command runs. Without p00r-cli's default `tor`
+# feature (the embedded Tor is the binary's): this program passes a SOCKS5h proxy.
+p00r-cli = { path = "../../crates/p00r-cli", default-features = false }
+serde_json = { version = "=1.0.154", default-features = false, features = ["std"] }
+# Wipes the copy of an mc-send key read from --key-env (the version p00r-cli locks).
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+
+[profile.dev.package."*"]
+opt-level = 3</code></pre>
+<p>Outside the clone, Cargo can take the crates from git. <strong>We have not tested this route.</strong> Cargo also downloads the repository's submodules. Copy the demo's <code>Cargo.lock</code> to keep the same versions.</p>
+<pre tabindex="0" data-lang="toml"><code>[dependencies]
+p00r-sdk = { git = "https://github.com/p00rtal/p00rtal", features = ["net"] }
+p00r-sdk-wasm = { git = "https://github.com/p00rtal/p00rtal" }
+p00r-cli = { git = "https://github.com/p00rtal/p00rtal", default-features = false }</code></pre>
+
+<h2 id="read">Read the chain through Tor</h2>
+<p>This program needs no keys and no code. It prints the balances of one address. We checked its names against the source, but we did not compile this example.</p>
+<pre tabindex="0" data-lang="rust"><code>use p00r_sdk::net::site::{Config, Rpc, balances, fmt_units};
+use p00r_sdk::net::transport::{DEFAULT_BASE, DEFAULT_PROXY, SocksHttp};
+
+fn main() -> Result&lt;(), String> {
+    let who = std::env::args().nth(1).ok_or("give a 0x address")?;
+    let site = SocksHttp::new(DEFAULT_BASE, DEFAULT_PROXY)?;
+    let cfg = Config::fetch(&amp;site)?;
+    let rpc = Rpc::new(&amp;site);
+    for b in balances(&amp;rpc, &amp;cfg, &amp;who)? {
+        println!("{} {}", b.symbol, fmt_units(b.value, b.decimals));
+    }
+    Ok(())
+}</code></pre>
+<p><code>SocksHttp</code> accepts only <code>socks5h://</code>, so the proxy resolves the onion name. It refuses to start when no proxy answers.</p>
+<p>To run without an installed Tor, turn on the feature <code>tor</code>. Call <code>p00r_sdk::net::tor::EmbeddedTor::start</code> and give its <code>proxy_url()</code> to <code>SocksHttp::new</code>. Keep the <code>EmbeddedTor</code> value alive while you use it.</p>
+
+<h2 id="flows">The flows as library calls</h2>
+<p>The next functions are copied from <code>tools/sdk-demo/src/lib.rs</code>. <code>Session</code>, <code>amount</code>, <code>zec_amount</code>, <code>open_bridge</code> and <code>in_pool</code> are the demo's own helpers in the same file.</p>
+<h3 id="open">Open the p00l wallet</h3>
+<pre tabindex="0" data-lang="rust-src"><code>fn open_wallet(s: &amp;Session) -&gt; Result&lt;Wallet&lt;'_&gt;, String&gt; {
+    let (t, cfg) = s.site()?;
+    let code = invite("P00R_CODE")?;
+    let signer = words::evm_signer(s.words()?)?;
+    let mut seed = words::seed_bytes(s.words()?)?;
+    let dir = s.cache_dir();
+    let w = Wallet::open_cached(t, cfg, &amp;seed, signer, Some(code), &amp;say, dir.as_deref());
+    seed.fill(0);
+    w
+}</code></pre>
+<h3 id="send">A private payment</h3>
+<pre tabindex="0" data-lang="rust-src"><code>fn pool_send(s: &amp;Session, to: &amp;str, sym: &amp;str, v: &amp;str) -&gt; Result&lt;String, String&gt; {
+    let mut w = open_wallet(s)?;
+    let x = w.p.asset(sym)?.clone();
+    let v = amount(v, x.decimals)?;
+    let (full, short) = match w.recipient(to)? {
+        Recipient::P00l { to, short, .. } =&gt; (to, short),
+        Recipient::Public { why, .. } =&gt; return Err(format!("not sent: {why}")),
+    };
+    w.can_spend(&amp;x, v, Kind::Transfer)?;
+    if !s.confirm(&amp;format!("send {} {} inside the p00l to {}", fmt_units(v, x.decimals), x.symbol, escrow::short(&amp;short))) {
+        return Err("not signed".into());
+    }
+    let d = w.transact(&amp;x, v, &amp;json!({"to": full}), Kind::Transfer)?;
+    w.folded()?;
+    let fa = w.p.fee().clone();
+    Ok(format!("sent {} {} to {} (fees {} {}, proof {:.1} s): {}; {}", fmt_units(v, x.decimals), x.symbol, escrow::short(&amp;short), fmt_units(d.fees, fa.decimals), fa.symbol, d.prove_ms as f64 / 1000.0, d.tx, in_pool(&amp;w, &amp;x)))
+}</code></pre>
+<h3 id="swap">A swap</h3>
+<pre tabindex="0" data-lang="rust-src"><code>fn swap(s: &amp;Session, from: &amp;str, to: &amp;str, v: &amp;str) -&gt; Result&lt;String, String&gt; {
+    let (t, _) = s.site()?;
+    let mut w = open_wallet(s)?;
+    let (x, y) = (w.p.asset(from)?.clone(), w.p.asset(to)?.clone());
+    let v = amount(v, x.decimals)?;
+    let confirm = |q: &amp;desk::Quote, left: Option&lt;u64&gt;| s.confirm(&amp;format!("{}. Swap at this price?", desk::describe(q, left).replace('\n', "; ")));
+    let now = || Rpc::new(t).now();
+    let o = desk::swap(&amp;mut w, t, &amp;invite("P00R_CODE")?, &amp;x, &amp;y, v, &amp;confirm, &amp;now, &amp;say, &amp;desk::SETTLE_WAITS)?;
+    let got = w.p.asset(o.settle["asset"].as_str().unwrap_or("")).cloned().unwrap_or(y);
+    let amt: u128 = o.settle["amount"].as_str().and_then(|z| z.parse().ok()).unwrap_or(0);
+    let late = if o.settle["late"] == json!(true) { " (late: paid back in the asset sent)" } else { "" };
+    Ok(format!("swapped {} {} for {} {}{late}; paid {}, payout {}", fmt_units(v, x.decimals), x.symbol, fmt_units(amt, got.decimals), got.symbol, o.paid.tx, o.settle["tx"].as_str().unwrap_or("")))
+}</code></pre>
+<h3 id="bridge">A bridge out</h3>
+<pre tabindex="0" data-lang="rust-src"><code>fn zb_out(s: &amp;Session, v: &amp;str) -&gt; Result&lt;String, String&gt; {
+    let v = zec_amount(v)?;
+    let (cx, mut zw) = open_bridge(s)?;
+    let o = bridge::exit(&amp;cx, &amp;mut zw, v, &amp;|l: &amp;str| s.confirm(&amp;format!("{l}. Sign?")), s.o.max_wait.unwrap_or(3600))?;
+    let times = o.times.iter().map(|(k, t)| format!("{k} {t:.0} s")).collect::&lt;Vec&lt;_&gt;&gt;().join(", ");
+    if o.arrived == 0 {
+        return Err(format!("exit order {} open ({}), no shielded test ZEC arrived within the wait; {times}", o.order_id, o.open_tx));
+    }
+    if o.arrived &lt; o.amount {
+        return Err(format!("exit order {} open ({}), {} of {} shielded test ZEC arrived at its receivers within the wait; {times}", o.order_id, o.open_tx, escrow::zz(o.arrived), escrow::zz(o.amount)));
+    }
+    Ok(format!("{} test zZEC out, {} shielded test ZEC arrived; order {} open tx {}; {times}", escrow::zz(v), escrow::zz(o.arrived), o.order_id, o.open_tx))
+}</code></pre>
+<h3 id="pay">Pay a name</h3>
+<pre tabindex="0" data-lang="rust-src"><code>fn name_pay(s: &amp;Session, n: &amp;str, sym: &amp;str, v: &amp;str) -&gt; Result&lt;String, String&gt; {
+    let (t, cfg) = s.site()?;
+    let nc = name::NamesCfg::parse(cfg)?;
+    let label = name::label_of(n, &amp;nc.endings)?;
+    let mut w = open_wallet(s)?;
+    let x = w.p.asset(sym)?.clone();
+    let v = amount(v, x.decimals)?;
+    let lh = p00r_sdk::names::labelhash(&amp;label).map_err(|e| format!("{e:?}"))?;
+    let rpc = Rpc::new(t);
+    let (rec, live) = name::record(&amp;rpc, nc.registry, lh)?;
+    // 2026-12-09: values set before the name's latest transfer are the previous owner's: not paid.
+    let void = live &amp;&amp; rec.owner != p00r_sdk::Address::ZERO &amp;&amp; name::records_void(&amp;rpc, &amp;nc, lh, &amp;rec)?.2;
+    // The resolver's answer, when the site runs one, is checked against the chain's record
+    // (p00r_sdk::resolve); without one the record alone pays.
+    let answer = name::resolve(t, &amp;name::pay_body(&amp;label)).ok();
+    let h = name::check_pay(answer.as_ref(), &amp;label, &amp;rec, live, void)?;
+    let (full, short) = match w.recipient_by_hash(&amp;h.to_string())? {
+        Recipient::P00l { to, short, .. } =&gt; (to, short),
+        Recipient::Public { why, .. } =&gt; return Err(why),
+    };
+    w.can_spend(&amp;x, v, Kind::Transfer)?;
+    if !s.confirm(&amp;format!("pay {} {} to {label} ({}) inside the p00l", fmt_units(v, x.decimals), x.symbol, escrow::short(&amp;short))) {
+        return Err("not signed".into());
+    }
+    let d = w.transact(&amp;x, v, &amp;json!({"to": full}), Kind::Transfer)?;
+    w.folded()?;
+    Ok(format!("paid {} {} to {label} (proof {:.1} s): {}; {}", fmt_units(v, x.decimals), x.symbol, d.prove_ms as f64 / 1000.0, d.tx, in_pool(&amp;w, &amp;x)))
+}</code></pre>
+
+<h2 id="rules">Rules that keep users safe</h2>
+<ul>
+<li>Check the chain first. The demo's <code>check_site</code> refuses every chain except the test chains.</li>
+<li>Ask the user before you sign. Show the asset, the amount and the receiver.</li>
+<li>Read the words from a private file with <code>read_words_file</code>. Wipe the seed after use.</li>
+<li>For names, always use the checked result. A name that changed owner has no payment address until its new owner sets one.</li>
+</ul>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

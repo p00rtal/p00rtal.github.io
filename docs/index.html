@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="From nothing to one real action, then to your own project. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>Hacker's kit · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html" aria-current="page">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html">more</a></li>
+</ul></nav>
+</header>
+<main id="main">
+<h1>Hacker's kit</h1>
+<p>Build something that pays in private. p00rtal moves test money between Base and shielded ZEC. Your app can also pay people without showing who paid, or how much.</p>
+<p class="stage">Stage: private testnet. Test coins with no value. Unaudited.</p>
+<p><strong>First, ask for an invite code.</strong> It is personal and gets you free test coins. <a href="access.html#code">Ask today</a>: a person answers.</p>
+
+<h2 id="paths">Pick your path</h2>
+<ul>
+<li><strong><a href="nocode.html">No code.</a></strong> Try it in your browser. Good for designers and writers.</li>
+<li><strong><a href="index.html#quick-start">Command line.</a></strong> Four steps, below. Use it from any language.</li>
+<li><strong><a id="starter" href="app.html">Build an app.</a></strong> Change a small Python or Node program, or <a href="starter.html">one in Rust</a>.</li>
+</ul>
+
+<h2 id="quick-start">Quick start: command line</h2>
+<p>You need Linux and your invite code.</p>
+<p><strong>1. Build the tool.</strong> You need <a href="https://rustup.rs">Rust</a> and a C compiler. It took us 25 minutes, so do it before the event.</p>
+<pre tabindex="0" data-lang="sh"><code>git clone https://github.com/p00rtal/p00rtal
+cd p00rtal/crates/p00r-cli
+cargo build --release --locked
+export PATH="$PWD/target/release:$PATH"
+p00r help</code></pre>
+<p>Use a test machine or a separate user account: see <a href="cli.html#before">Before you run it</a>.</p>
+<p><em>It worked if</em> you see a list of commands.</p>
+<p><strong>2. Make your test keys.</strong> This saves the 24 secret words your keys come from.</p>
+<pre tabindex="0" data-lang="sh"><code>umask 077
+test -s ~/p00r-words.txt || p00r --json words new --show | sed -n 's/.*"words":"\([a-z ]*\)".*/\1/p' &gt; ~/p00r-words.txt
+p00r --words-file ~/p00r-words.txt words restore</code></pre>
+<p><em>It worked if</em> you see your EVM and shielded addresses.</p>
+<p><strong>3. Get test coins.</strong> It waits without a message: paste your invite code and press Enter. It takes about a minute.</p>
+<pre tabindex="0" data-lang="sh"><code>p00r --words-file ~/p00r-words.txt faucet claim -</code></pre>
+<p><em>It worked if</em> you see <code class="err">arrived at …</code></p>
+<p><strong>4. Cross the bridge.</strong> This turns test ZEC on Base into shielded test ZEC. Answer <code>y</code>. A new wallet's first balance read takes a few minutes.</p>
+<pre tabindex="0" data-lang="sh"><code>p00r --words-file ~/p00r-words.txt bridge out 0.005</code></pre>
+<p><em>It worked if</em> you see <code class="err">bridged out: …</code> That is one real action to build on.</p>
+<p>Failed? Find the message in <a href="troubleshooting.html">Troubleshooting</a>.</p>
+
+<h2 id="ideas">Project ideas</h2>
+<ul>
+<li><strong>Tip jar:</strong> people send you private tips.</li>
+<li><strong>Pay a name:</strong> a wallet that can pay <code>alice.p00r</code>.</li>
+<li><strong>Careful agent:</strong> an AI prepares a payment, and a person says yes.</li>
+<li><strong>Bridge monitor:</strong> show where a transfer is now.</li>
+<li><strong>Guide:</strong> teach the first steps in Russian, Kazakh or Spanish.</li>
+</ul>
+<p><a href="ideas.html">More ideas</a>, <a id="build-on" href="build-on.html">everything you can build on</a>, and <a id="missing" href="build-on.html#missing">what does not exist yet</a>.</p>
+
+<h2 id="challenge">The challenge</h2>
+<p>For Zcash Build Weekend Kazakhstan, 19-20 December 2026.</p>
+<div class="tw"><table><thead><tr><th>Prize</th><th>For</th></tr></thead><tbody>
+<tr><td>US$100</td><td>Best p00rtal integration</td></tr>
+<tr><td>US$50, shared</td><td>Other projects that qualify</td></tr>
+</tbody></table></div>
+<p>Your project must:</p>
+<ul>
+<li>complete one real p00rtal action on the private testnet;</li>
+<li>never ask a visitor for their 24 words;</li>
+<li>say what to do when something fails, or when the user says no;</li>
+<li>have public code, and a README with the p00rtal commit you used;</li>
+<li>have a public demo video on X or YouTube;</li>
+<li>follow the event's own rules.</li>
+</ul>
+<p><a href="ideas.html#rules">The full rules, and how we choose.</a></p>
+
+<h2 id="mistakes">Three mistakes to avoid</h2>
+<ul>
+<li><strong>Sharing secrets.</strong> Keep your words and code out of git, screenshots and chats.</li>
+<li><strong>Sending TAZ.</strong> Coins of Zcash's official testnet do not work here yet: they would not arrive.</li>
+<li><strong>Going around Tor.</strong> p00rtal uses Tor to hide your IP address. Leave it on.</li>
+</ul>
+<p><a href="ideas.html#mistakes">More mistakes.</a></p>
+
+<h2 id="help">Get help</h2>
+<p>Open an issue at <a href="https://github.com/p00rtal/p00rtal/issues">github.com/p00rtal/p00rtal</a>. Give the command and full message, but never your words or code. A security problem? <a href="safety.html#report">Tell me in private first.</a></p>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

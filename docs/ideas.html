@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="What to build, the full rules of the challenge, and what to avoid. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>Ideas, rules and mistakes · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html" aria-current="page">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>Ideas, rules and mistakes</h1>
+<p>Choose something small that finishes one real action.</p>
+<h2 id="ideas-payments">Payments</h2>
+<ul>
+<li><strong>Private tip jar.</strong> Show a p00l payment link. Bob pays it, and your program watches <code>p00r --json pool balance</code>.</li>
+<li><strong>Split the bill.</strong> Alice, bob and charlie each pay their part inside a p00l.</li>
+<li><strong>Payout list.</strong> Pay a short list, with one question before each payment. One code allows about 24 relayed actions a day.</li>
+<li><strong>Small payment window.</strong> A desktop program over the starter app: one receiver, one amount, one button.</li>
+</ul>
+<h2 id="ideas-names">Names</h2>
+<ul>
+<li><strong>"Send to a name" in a wallet.</strong> Resolve <code>alice.p00r</code>, show the private target first, and warn before a public one. No code is needed. Start with <a href="browser.html#resolve">the browser example</a>.</li>
+<li><strong>Name card.</strong> A page that shows where a name can be paid, and which of those payments are public.</li>
+<li><strong>Expiry reminder.</strong> Read <code>p00r --json name show alice.p00r</code> and warn the owner in time.</li>
+</ul>
+<h2 id="ideas-agents">Agents</h2>
+<ul>
+<li><strong>An agent that asks first.</strong> It prepares a payment with the command line and <code>--json</code>. A person accepts or refuses it.</li>
+<li><strong>An agent with a budget.</strong> Your program holds a limit for each payment and each day. The agent cannot change it and never sees the 24 words.</li>
+<li><strong>Quote watcher.</strong> Ask for <code>p00r --json swap quote tzZEC pUSD 0.005</code> sometimes, not all the time. The desk allows 200 quotes a day.</li>
+</ul>
+<h2 id="ideas-tools">Tools for other builders</h2>
+<ul>
+<li><strong>A local companion for web pages.</strong> A program on the user's machine that holds the keys and talks to the onion. It accepts one page only and asks before each signature.</li>
+<li><strong>A Python or Go wrapper</strong> around <code>p00r --json</code>, with typed answers and errors.</li>
+<li><strong>A bridge monitor.</strong> Follow <code>p00r --json orders</code> and say what comes next.</li>
+<li><strong>An explorer view.</strong> Decode the escrow's logs with <code>sdk.decodeLog</code>. Show orders, not people.</li>
+</ul>
+<h2 id="ideas-guides">Guides in Russian, Kazakh or Spanish</h2>
+<ul>
+<li>Translate the quick start, and do each step yourself while you write.</li>
+<li>Explain with one picture what is public and what is hidden.</li>
+<li>Make a short video of one private payment.</li>
+</ul>
+<p>For the <a href="ideas.html#rules">challenge</a>, add one real action to your guide.</p>
+
+<h2 id="rules">The challenge: full rules</h2>
+<p>For Zcash Build Weekend Kazakhstan, 19-20 December 2026.</p>
+<div class="tw"><table>
+<thead><tr><th>Prize</th><th>For</th></tr></thead>
+<tbody>
+<tr><td>US$100</td><td>Best p00rtal integration</td></tr>
+<tr><td>US$50, shared</td><td>Other projects that qualify</td></tr>
+</tbody>
+</table></div>
+<p>A project qualifies when it meets all of these points:</p>
+<ol>
+<li><strong>One real action.</strong> It completes at least one p00rtal action on the private testnet, through the SDK, the command line or the web package. Examples: a bridge, a p00l payment, a swap, or a name that you claim or resolve.</li>
+<li><strong>It never asks a visitor for their 24 words.</strong></li>
+<li><strong>It handles failure and refusal.</strong> Tor does not answer, the relayer refuses, the user says no: the program says what happened and what to do.</li>
+<li><strong>Public code.</strong></li>
+<li><strong>A README</strong> that names the exact p00rtal commit you used, and how to run your project.</li>
+<li><strong>A public demo video</strong> on X or YouTube, with the link in your README. Record it early, because a relay limit or a slow Tor circuit can stop a live demo.</li>
+<li><strong>The event's own rules.</strong> Read them first.</li>
+</ol>
+<p>A mock is fine while you build. In the video, say which parts are mocks. Keep the transaction ids of your test run, so that others can check them on Base Sepolia. An id links your demo to your test address.</p>
+
+<h2 id="judging">The challenge: how we choose</h2>
+<p>We look at whether it works, how well it uses p00rtal, how useful it is and how clear the README is. We run submitted code only on a separate machine with no keys on it, so your project must build there from a clean clone. We can decide not to award a prize if no project qualifies.</p>
+
+<h2 id="mistakes">Mistakes to avoid</h2>
+<ul>
+<li><strong>Words, invite codes or keys in git, logs, screenshots or a chat.</strong> This includes a chat with an AI assistant. Add the words file to nothing. Make new words for each demo.</li>
+<li><strong>Sending official testnet ZEC (TAZ) to p00rtal.</strong> It is another chain. The coins do not arrive. <a href="networks.html#zcash">More.</a></li>
+<li><strong>Going around Tor.</strong> Do not change the transport to a direct connection or <code>socks5://</code>. It shows your IP address and your name lookups to others.</li>
+<li><strong>Treating test prices as real.</strong> The desk's price is for test coins without value. Do not use it as market data.</li>
+<li><strong>One code for a whole team.</strong> Its limits are for one person.</li>
+<li><strong>Starting a bridge again after an error.</strong> Run <code>p00r bridge status</code> first.</li>
+<li><strong>Real money or mainnet addresses.</strong> Never.</li>
+</ul>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

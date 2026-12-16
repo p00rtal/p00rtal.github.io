@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="The help text of p00r, in parts. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>Command reference · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html" aria-current="page">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>Command reference</h1>
+<p>This page is the text of <code>p00r help</code>, cut into parts. It is copied from the source when the page is built. For examples, see <a href="cli.html">Command line</a>.</p>
+<h2 id="usage">Usage</h2>
+<pre tabindex="0" data-lang="help"><code>p00r: the visitor's command line for p00rtal, a bridge to shielded ZEC.
+Stage: private testnet (the Base test network, chain 84532, and our own Zcash test chain, behind
+a Tor onion). Unaudited. Test coins have no value.
+
+usage: p00r [options] &lt;command&gt;</code></pre>
+<h2 id="commands-start">Words, faucet and balance</h2>
+<pre tabindex="0" data-lang="help"><code>  words new --show            make 24 new words and show them once, with what they derive
+  words restore               read your 24 words and show what they derive (public parts only)
+  faucet claim &lt;code|link|-&gt;  redeem an invitation code at the faucet: test zZEC and gas to your
+                              EVM address, then shielded test ZEC to your shielded address
+  balance                     ETH, tzZEC, pUSD, pBTC and pETH at your EVM address</code></pre>
+<h2 id="commands-pool">pool: private p00l payments</h2>
+<pre tabindex="0" data-lang="help"><code>  pool balance                your notes in the p00l, per asset (read from the p00l's logs)
+  pool deposit ASSET AMOUNT   from your EVM address into the p00l: a permit and a deposit signed
+                              here, sent by the house's pool relayer for its fee in ASSET
+  pool send TO ASSET AMOUNT   a private transfer inside the p00l; TO is a p00l address (full or
+                              short), a payment link, or a 0x address that registered one. The
+                              STARK proof is made on this machine; the relayer's fee is in tzZEC
+  pool withdraw ASSET AMOUNT  out of the p00l to your EVM address (--to 0x... for another);
+                              the amount and the address are public on the way out
+  pool register               publish your p00l key in the key registry, so your short p00l
+                              address, your 0x for p00ls (m/44'/60'/0'/0/1, not the trip key)
+                              and your p00rnames can be paid without a payment link. Signed
+                              here by that 0x, sent by the house executor (free; no code).
+                              Reads the registry first: says already published and sends
+                              nothing when it is. Public: the registry links that 0x to your
+                              short p00l address
+  pool register --check       only read the registry: published or not (no words signed)</code></pre>
+<h2 id="commands-swap">swap: the desk</h2>
+<pre tabindex="0" data-lang="help"><code>  swap FROM TO AMOUNT         the house's swap desk, quote first: the quote shown (the price,
+                              the spread, the sources' ages, the seconds it holds by the chain's
+                              clock), then "swap at this price? [y/N]" (or --yes). Only that
+                              quote is paid, never a second one; a quote that expires while the
+                              question is open is refused (run it again). Then your FROM to the
+                              house by a p00l transfer, its TO back the same way. Test assets
+                              with no value; you trust the house for the second transfer
+  swap quote FROM TO AMOUNT   only the desk's quote, shown; nothing is paid or proven (a real
+                              swap makes its fee note, when one is needed, before its quote)</code></pre>
+<h2 id="commands-zec">zec: the shielded wallet</h2>
+<pre tabindex="0" data-lang="help"><code>  zec address                 your shielded address on our Zcash test chain (utest1...)
+  zec balance                 scan our chain (from --birthday) for your shielded test ZEC: total,
+                              spendable now, and each note
+  zec send TO AMOUNT          shielded test ZEC to a unified address (utest1...), from one note;
+                              proven here, asked first (or --yes)</code></pre>
+<h2 id="commands-bridge">bridge, escrow and orders</h2>
+<pre tabindex="0" data-lang="help"><code>  bridge out AMOUNT           test zZEC to shielded test ZEC: 256 one-time receivers made in your
+                              wallet, a permit and an exit order signed here and sent by the
+                              house executor (sealed); then the fill and the ZEC followed
+                              (0.00025 to 0.01 tzZEC per exit on this stage)
+  bridge back [AMOUNT]        shielded test ZEC to test zZEC (default 0.008): a reserve on an LP's
+                              order, your payment to its receiver from your wallet, the Lane P
+                              proof made here at a final checkpoint (20-60 min: --wait, or
+                              `bridge status --wait` later), the claim kit, the fast payout.
+                              The record is kept from the moment the reserve is signed
+  bridge back --fill ID       adopt a fill already reserved for your address and not paid (the
+                              tab closed, or a run stopped before the fill was seen): rebuilt
+                              from the chain, paid and proven here while its pay window is open
+  bridge status               where your bridge back stands (with --wait: go on with it, a
+                              reserve still queued too); without a record, fills reserved for
+                              you and not paid (offered to pay, or --fill ID), and your orders
+  bridge cancel               your open exit: when it expires and what to do (--wait: wait for
+                              its zZEC to come back as credit; --order ID for one of several)
+  escrow withdraw             your credit in the escrow back to your address
+  orders                      your exit orders, fills, withdrawals, credit and balance</code></pre>
+<h2 id="commands-name">name: read, claim, renew and release</h2>
+<pre tabindex="0" data-lang="help"><code>  name resolve NAME           where a wallet pays NAME (any ending): p00l address hash, shielded
+                              and opt-in public addresses, each checked against the record;
+                              the private one first (p00l &gt; shielded &gt; transparent &gt; EVM)
+  name show NAME              a p00rname's record on chain: owner, expiry, p00l address hash,
+                              Zcash address (no words needed)
+  name claim LABEL            claim LABEL.p00r for the words' name key (m/44'/60'/0'/0/2) and
+                              your short p00l address; signed here, sent by the house executor
+                              (needs your invite code: one name per code). Your p00l key must be
+                              published first (pool register): when it is not, p00r asks to
+                              publish it first (--register: without asking). LABEL: 3 to 63
+                              of a-z, 0-9 and hyphens (what the house's gate vouches)
+  name renew NAME             another year for a name your name key holds (open 30 days past
+                              its expiry); signed here, sent by the house executor
+  name release NAME           give a name up (asked first, or --yes): anyone with an invite code
+                              may claim it then</code></pre>
+<h2 id="commands-name-more">name: transfer, set, delegate; and pay</h2>
+<pre tabindex="0" data-lang="help"><code>  name transfer NAME 0x...    give a name your name key holds to another name key (asked first,
+                              or --yes); its payment records are cleared in the same step, so
+                              paying it by name fails until its new owner sets theirs (name set)
+  name set NAME FIELD VALUE   change one field of a name's record (asked first, or --yes):
+                              p00l (mine | none | 0x hash), zcash (mine | a shielded address |
+                              none), zcash-transparent and evm (PUBLIC: every payment to them is
+                              linked to the name; none clears), resolver (https:// or .onion URL)
+  name key                    your name key's address (index 2 of your words): what a name is
+                              transferred to
+  name delegate NAME          let the house's resolver hand out one-time 0x addresses for NAME:
+                              it gets your full p00l address, a receive seed for this name and
+                              the public key of your recovery branch (m/44'/60'/0'/1); it can
+                              make addresses that pay you, never spend
+  name receive-address NAME   a fresh one-time 0x address for NAME (anyone pays it like any 0x;
+                              swept into your p00l for a fee of at most 1 %)
+  pay NAME ASSET AMOUNT       a private transfer inside the p00l to a p00rname: to the p00l
+                              address of the chain's record (active), its key from the key
+                              registry; the house's resolver, when the site runs one, is checked
+                              against the record first. A name that changed owner after its
+                              record was set pays nothing until its new owner sets theirs</code></pre>
+<h2 id="commands-mc">mc: between Base and Arbitrum</h2>
+<pre tabindex="0" data-lang="help"><code>  mc send --from base --to arb --asset mUSD --amount 100 [--to-addr 0x...]
+                              an inter-EVM transfer through the multichain p00ls pilot (Base
+                              Sepolia and Arbitrum Sepolia p00ls, the Sepolia hub): a deposit on
+                              the source p00l and an exit to the other one (AMOUNT: a listed
+                              denomination of the route). Signed and sent here; asked first (or
+                              --yes). The house relayer then pushes, proves and finalizes (from
+                              Base: ~1.3 h + ~5 days) or executes (from Arbitrum: ~20-52 min),
+                              and forwards. --no-deposit: exit from what is already in the p00l;
+                              --push: push the route root yourself; --carry-fee AMOUNT.
+                              mc send --journey ID: a send that stopped goes on from its record
+  mc status                   where your latest journey stands (--journey ID for another): pushed,
+                              proven, at the hub, forwarded, delivered, claimable; who acts next,
+                              the earliest time and its source (--wait: until it is claimable)
+  mc claim                    the claim on the destination p00l, paid out to --to-addr as given
+                              to mc send (or kept in the p00l); --wait: wait for it first
+  mc push | forward | finalize | execute
+                              optional: the house relayer's steps, done yourself (push: anyone;
+                              forward: the pusher, anyone an hour after the root reached the hub;
+                              finalize: Base, once the house's proof has matured; execute:
+                              Arbitrum, once the assertion is confirmed)</code></pre>
+<h2 id="commands-other">cache and help</h2>
+<pre tabindex="0" data-lang="help"><code>  cache clear                 forget the saved read points of the p00ls' and the escrow's logs
+                              and the saved chunks of our Zcash chain (below)
+  help                        this text</code></pre>
+<h2 id="assets-words">Assets, amounts and words</h2>
+<pre tabindex="0" data-lang="help"><code>ASSET is tzZEC, pUSD, pBTC or pETH; AMOUNT in whole units (0.25; for zec and bridge also .25,
+as the tab's bridge fields read it). The pool relayer and the swap desk need your invite code:
+--code CODE, or P00R_CODE in the environment (never printed). The bridge needs none: the house
+executor takes signed intents.
+
+where the words come from (never from the command line):
+  --words-file PATH           a file only you can read (chmod 600)
+  (default)                   stdin: one line; on a terminal the typing is not shown</code></pre>
+<h2 id="options-site">Options: the site and the proxy</h2>
+<pre tabindex="0" data-lang="help"><code>  --base URL                  the site (env P00R_BASE; default its onion service). LOCAL TESTING:
+                              with P00R_LOCAL=1, http://127.0.0.1:PORT only, no proxy, and a
+                              local anvil (chain 31337) for its chain (web/app/run-waits.sh)
+  --proxy URL                 SOCKS5h proxy, socks5h://host:port (env P00R_PROXY). Without one:
+                              a Tor already running here (127.0.0.1:9050, then 9150), else
+                              p00r's own Tor, started for the run (no install needed; its state
+                              in the data directory's tor/, below; the first circuit takes a
+                              few seconds). No proxy, no request: p00r never connects directly.</code></pre>
+<h2 id="options-output">Options: output and address</h2>
+<pre tabindex="0" data-lang="help"><code>  --json                      machine-readable output
+  --show-words                words restore: print the words back (they are your keys)
+  --address 0x...             balance: of this address instead of your words'
+  --no-zec                    faucet claim: the EVM side only</code></pre>
+<h2 id="options-mc">Options: mc</h2>
+<pre tabindex="0" data-lang="help"><code>  --key-env NAME              mc: sign with the hex key in environment variable NAME instead of
+                              the words' EVM key (the pilot's stand-in verifier takes spends from
+                              its operator only; the key is never on the command line)
+  --mc-local DIR              mc: a local run's addresses-&lt;chain&gt;.json (mc-pilot.sh local), with
+                              --rpc-hub/--rpc-base/--rpc-arb http://127.0.0.1:PORT (loopback only)
+  --mc-set DIR                mc: another deployed set on the public test chains (the visitor
+                              p00ls, real proofs): its deploy's addresses-&lt;chain&gt;.json for
+                              11155111, 84532 and 421614 (421614's with fromBlockL2); a journey
+                              is refused on any other set than its own
+  --rpc-hub/--rpc-base/--rpc-arb URL
+                              mc: the chains' RPCs (env P00R_MC_RPC_HUB/_BASE/_ARB; default the
+                              pilot's publicnode endpoints, through --proxy)
+  --journey ID                mc: which journey (default the latest)</code></pre>
+<h2 id="options-pool">Options: code, questions and registration</h2>
+<pre tabindex="0" data-lang="help"><code>  --code CODE                 pool and swap: your invite code (env P00R_CODE)
+  --to 0x...                  pool withdraw: to this address instead of your words' EVM address
+  --yes                       swap, zec send, bridge out and back, name claim, release,
+                              transfer and set: no question before signing (swap: pays the
+                              quote as soon as it is shown)
+  --check                     pool register: read only
+  --register                  name claim: publish your p00l key first if it is not (pool
+                              register), without asking
+  -q                          faucet claim: no progress lines</code></pre>
+<h2 id="options-bridge">Options: saved data, zec and bridge</h2>
+<pre tabindex="0" data-lang="help"><code>  --no-cache                  pool, swap, zec, bridge, orders: read from the deploy block (the
+                              Zcash chain from the birthday's chunk), and neither read nor write
+                              a saved read point or chunk
+  --network N                 the Zcash network: p00rpriv (our own test chain, the default) or
+                              testnet (Zcash's public testnet), for a site that has an edition
+                              for it. Each has its own contracts, coins and saved files here; the
+                              same words make the same address on both, so make new words for
+                              each. testnet needs --birthday. mc and the words do not take it
+  --birthday N                zec and bridge: the height your Zcash wallet's scan starts at (the
+                              tab's birthday height, written under your words; env
+                              P00R_BIRTHDAY; default 0, the whole chain)
+  --wait                      bridge back and status: wait for the final checkpoint (20-60 min)
+                              and go on to the payout; bridge cancel: wait for the expiry
+  --max-wait S                bridge out: follow the fill and the ZEC for at most S seconds
+                              (default 3600, the order's hour); bridge back and status: wait for
+                              a reserve the house executor holds queued at most S seconds
+                              (default 600, the reserve's deadline)
+  --fill ID                   bridge back and status: the existing fill to adopt and pay
+  --order 0x...               bridge cancel: which open exit (default the latest)</code></pre>
+<h2 id="saved">The saved read point and the keys</h2>
+<pre tabindex="0" data-lang="help"><code>The saved read point: after a pool or swap command, the p00l's logs it read (public data, the
+same for every visitor: no words, keys or notes) and the block it read to are kept in
+$XDG_DATA_HOME/p00r (else ~/.local/share/p00r; mode 0700, files 0600), so the next command
+reads only the blocks after it, less 64 again for reorgs. Its notes are found again from those
+logs with your keys on each run, and the root is checked against the p00l's as always; a file
+that is damaged or disagrees is discarded, said, and the p00l read from its deploy block. The
+escrow's logs are kept the same way. Of our Zcash chain, the chunks of compact blocks that are
+final (more than 100 blocks under the tip) and the tree states at chunk starts are kept in
+zc-&lt;chain&gt;-&lt;light client&gt;/ there: the same public bytes every visitor downloads, trial-decrypted
+again with your keys on each run; a damaged file or a scan they disagree with discards them.
+A bridge back in progress is kept sealed to a key from your words (bridge-&lt;chain&gt;-&lt;key id&gt;.sealed:
+the reserve from the moment it is signed, then the fill, the LP's receivers, your payment's note
+and opening), removed when it ends or its reserve can no longer be mined.
+
+The EVM key is m/44'/60'/0'/0/0 of the words (any standard EVM wallet derives it from them);
+p00r never prints it and never writes a key or the words to disk.</code></pre>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

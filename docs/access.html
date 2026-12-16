@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Invite codes, the onion address, and Tor. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>Get access · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html" aria-current="page">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>Get access</h1>
+<p>You need three things: an invite code, the onion address, and Tor. The command line has Tor built in.</p>
+
+<h2 id="code">Invite codes</h2>
+<p>Ask for a code in <a href="https://forum.zcashcommunity.com/t/p00rtal-a-bridge-to-shielded-zec-post-quantum-first-20-invite-codes-for-the-private-testnet/60047">the private testnet's forum thread</a>. When the posted codes are used up, ask there and I send new ones by direct message, a few at a time. Ask early: a person answers, not a program.</p>
+<p>A code is <code>p00r-</code> and 32 characters (0-9 and a-f). It can also come inside a link. The tools accept both forms.</p>
+<div class="tw"><table><thead><tr><th>What one code opens</th><th>Limit</th></tr></thead><tbody>
+<tr><td>The faucet</td><td>once</td></tr>
+<tr><td>A p00rname</td><td>one name</td></tr>
+<tr><td>The p00l relayer</td><td>about 24 relayed actions a day</td></tr>
+<tr><td>The swap desk</td><td>10 swaps and 2,000 USD of test value a day (UTC)</td></tr>
+</tbody></table></div>
+<p>After the faucet pays, keep the code. The same code opens the relayer, the desk and the name.</p>
+<p>The faucet gives 0.1 test zZEC, test ETH for gas, the test assets pUSD, pBTC and pETH, and 0.1 shielded test ZEC.</p>
+<div class="note"><p><strong>Teams:</strong> the limits are per code. A demo that many people press can use 24 relayed actions fast. One send can use more than one relay, because it may first make a small note for the fee. Plan one code per person.</p></div>
+
+<h2 id="onion">The onion address</h2>
+<pre tabindex="0" data-lang="text"><code>http://45ljqkgcrffiv6pfmdnba56kzhjci4p5qwf2ipgmu3r7rb2srjb4s7id.onion</code></pre>
+<p>The web app is at <code>/app/</code> on that address. The command line and the Rust SDK have the address built in, so you do not type it.</p>
+
+<h2 id="tor">Tor</h2>
+<p><strong>For the web app,</strong> install <a href="https://www.torproject.org/download/">Tor Browser</a> and open the onion address with <code>/app/</code> after it. Use the "Standard" security level. "Safest" turns scripts off, and the app needs them.</p>
+<p><strong>For the command line,</strong> install nothing. <code>p00r</code> chooses a route in this order:</p>
+<ol>
+<li><code>--proxy socks5h://HOST:PORT</code>, or the variable <code>P00R_PROXY</code>;</li>
+<li>a Tor that already runs on your machine, on port 9050 (the Tor service) or 9150 (Tor Browser, while it is open);</li>
+<li>its own Tor. The first run takes longer, because it downloads Tor's directory.</li>
+</ol>
+<p>If Tor cannot start, <code>p00r</code> sends nothing. It never connects directly.</p>
+<p><strong>For the Rust SDK demo,</strong> run a Tor service yourself. The demo does not start one.</p>
+
+<h2 id="never">What never to share</h2>
+<ul>
+<li>Your 24 words, or the file that holds them. They are the keys.</li>
+<li>Your invite code, in a public post, a repository or a screenshot.</li>
+</ul>
+<p>Nobody from the project asks for your words.</p>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

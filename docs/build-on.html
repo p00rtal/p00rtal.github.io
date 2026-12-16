@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Every action with its command or function, and what does not exist. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>What you can build on · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html" aria-current="page">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>What you can build on</h1>
+<p>This is the full list of actions, with the command or the function for each one.</p>
+
+<h2 id="build-on">Every action</h2>
+<p>A p00l is a shielded pool on Base Sepolia: inside it, nobody sees who pays, or how much. "Code" means that you need an <a href="access.html#code">invite code</a>.</p>
+<div class="tw"><table><thead><tr><th>You want to</th><th>Use</th><th>Code</th></tr></thead><tbody>
+<tr><td>Find where a name is paid</td><td><code>p00r name resolve alice.p00r</code><br>JS: <code>resolveName</code>, <code>sdk.namesPayTo</code></td><td>no</td></tr>
+<tr><td>Make keys</td><td><code>p00r words new --show</code><br>JS: <code>sdk.seedWords</code></td><td>no</td></tr>
+<tr><td>Get test coins</td><td><code>p00r faucet claim -</code></td><td>yes</td></tr>
+<tr><td>Test zZEC to shielded test ZEC</td><td><code>p00r bridge out 0.005</code><br>Rust: <code>bridge::exit</code></td><td>no</td></tr>
+<tr><td>Shielded test ZEC to test zZEC</td><td><code>p00r bridge back</code><br>Rust: <code>bridge::back</code></td><td>no</td></tr>
+<tr><td>Put assets in a p00l</td><td><code>p00r pool deposit tzZEC 0.02</code><br>Rust: <code>Wallet::deposit</code></td><td>yes</td></tr>
+<tr><td>Pay in private</td><td><code>p00r pool send P00L_ADDRESS pUSD 1</code><br>Rust: <code>Wallet::transact</code></td><td>yes</td></tr>
+<tr><td>Swap</td><td><code>p00r swap tzZEC pUSD 0.005</code><br>Rust: <code>desk::swap</code></td><td>yes</td></tr>
+<tr><td>Claim a name</td><td><code>p00r name claim alice</code><br>Rust: <code>name::claim_body</code></td><td>yes</td></tr>
+<tr><td>Pay a name</td><td><code>p00r pay bob.p00r pUSD 5</code></td><td>yes</td></tr>
+</tbody></table></div>
+
+<h2 id="missing">What does not exist</h2>
+<ul>
+<li><strong>No ready-made binary.</strong> You build the command line from source.</li>
+<li><strong>No package on crates.io or npm.</strong> You use the repository.</li>
+<li><strong>No public web API.</strong> The services are on a Tor onion and send no CORS headers, so a web page on your own domain cannot call them. <a href="browser.html#limits">What works in a browser.</a></li>
+<li><strong>No support for Zcash's official testnet (TAZ) yet.</strong> It is planned. Today we use our own Zcash test chain. <a href="networks.html#zcash">Why this matters.</a></li>
+<li><strong>No Python or Go SDK, and no mobile SDK package.</strong> Call the command line with <code>--json</code>.</li>
+<li><strong>No test server or sandbox to run alone.</strong> There is one shared private testnet.</li>
+<li><strong>No notifications.</strong> Your program asks again to see new payments.</li>
+<li><strong>No finished transfer between Base and Arbitrum.</strong> It is in testing, and one journey from Base takes more than 5 days.</li>
+</ul>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

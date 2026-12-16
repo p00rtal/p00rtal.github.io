@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Get p00r and run every command. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>Command line · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html" aria-current="page">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>Command line</h1>
+<p><code>p00r</code> is the command line for every p00rtal flow. It makes the proofs on your machine and talks to the onion only.</p>
+
+<h2 id="before">Before you run it</h2>
+<ul>
+<li><strong>Use a safe place.</strong> Take a separate test machine, a virtual machine or a separate user account. Keep real wallets and important files off it.</li>
+<li><strong>Use test words only.</strong> Make new words here. Never use the words of a real wallet. Use test coins only.</li>
+<li><strong>Know the risk.</strong> This software is unaudited. You get it as is, under MIT or Apache-2.0, and you run it at your own responsibility.</li>
+</ul>
+
+<h2 id="build">Build it</h2>
+<p>There is no ready-made binary yet. It is not on crates.io. To build from source you need:</p>
+<ul>
+<li>Linux. The code uses Unix file permissions, so it does not build on Windows. We have no record of a macOS test.</li>
+<li>Rust, current stable, from <a href="https://rustup.rs">rustup.rs</a>. The code needs at least 1.88. Some dependencies may need a newer one.</li>
+<li>A C compiler. Some dependencies (TLS, SQLite, compression) contain C code.</li>
+</ul>
+<pre tabindex="0" data-lang="sh"><code>git clone https://github.com/p00rtal/p00rtal
+cd p00rtal/crates/p00r-cli
+cargo build --release --locked
+export PATH="$PWD/target/release:$PATH"
+p00r help</code></pre>
+<p>On our laptop, with two build jobs, this took 25 minutes and 1.3 GB of disk. It compiles from p00rtal commit <code>8ed5de5</code>. Note your own commit with <code>git rev-parse --short HEAD</code>.</p>
+<p>Keep the whole clone: the crate uses other crates of the repository. The lockfile has more than 600 packages, because Tor is built in. Build it before the event, not during it.</p>
+<p>If your machine already runs Tor, you can leave the built-in Tor out. This is a smaller build:</p>
+<pre tabindex="0" data-lang="sh"><code>cargo build --release --locked --no-default-features</code></pre>
+
+<h2 id="keys">Make test keys</h2>
+<p>24 words give you all your keys: the EVM address, the shielded Zcash address, the p00l address and the name key. Make new words for testing. Never use words that hold real money.</p>
+<p>The short way saves the words straight into a file that only you can read. It does nothing if you already have the file:</p>
+<pre tabindex="0" data-lang="sh"><code>umask 077
+test -s ~/p00r-words.txt || p00r --json words new --show | sed -n 's/.*"words":"\([a-z ]*\)".*/\1/p' &gt; ~/p00r-words.txt</code></pre>
+<p>That file is then the only copy of your keys. If you want a copy on paper, use the long way. Show the words:</p>
+<pre tabindex="0" data-lang="sh"><code>p00r words new --show</code></pre>
+<p>Write them down. Then put them in a file that only you can read, on one line, without the numbers:</p>
+<pre tabindex="0" data-lang="sh"><code>umask 077
+nano ~/p00r-words.txt
+chmod 600 ~/p00r-words.txt
+p00r --words-file ~/p00r-words.txt words restore</code></pre>
+<p><code>words restore</code> shows your public parts again: the EVM address, the shielded address (<code>utest1...</code>), two viewing keys, and the p00l address in its short form, its full form and as a payment link. The viewing keys cannot spend, but they show your history. Keep them private too.</p>
+<p><code>p00r</code> never takes the words from the command line, because they would stay in your shell's history.</p>
+
+<h2 id="coins">Get test coins</h2>
+<p>Put the code in the environment without showing it. Then give it to the faucet on standard input:</p>
+<pre tabindex="0" data-lang="sh"><code>read -rs P00R_CODE &amp;&amp; export P00R_CODE
+printf '%s\n' "$P00R_CODE" | p00r --words-file ~/p00r-words.txt faucet claim -
+p00r --words-file ~/p00r-words.txt balance</code></pre>
+<p>In project runs the faucet took 49 to 59 seconds. Your machine first does a short proof of work. The faucet pays each code once.</p>
+<p>To type less, make an alias. The next examples use it:</p>
+<pre tabindex="0" data-lang="sh"><code>alias p00r='p00r --words-file ~/p00r-words.txt'</code></pre>
+
+<h2 id="bridge">Bridge</h2>
+<p>The bridge needs no invite code and no ETH. The project's executor sends your signed order.</p>
+<h3 id="bridge-out">Test zZEC to shielded test ZEC</h3>
+<pre tabindex="0" data-lang="sh"><code>p00r bridge out 0.005
+p00r zec balance</code></pre>
+<p>One exit is 0.00025 to 0.01 test zZEC. The command asks before it signs. It then follows the order until the ZEC arrives.</p>
+<p><img class="diagram" src="diagrams/bridge-out.svg" width="1270" height="952" alt="Sequence diagram of a bridge out. alice signs a permit and an exit order, and the house executor opens the order on the escrow. An LP reserves a fill and pays shielded test ZEC to one of her one-time receivers. Her wallet sees it arrive. Later the LP claims with a Lane P proof, watchers can challenge, and the claim settles. If no LP pays before the order expires, her test zZEC comes back as credit that she can withdraw."></p>
+<h3 id="bridge-back">Shielded test ZEC to test zZEC</h3>
+<pre tabindex="0" data-lang="sh"><code>p00r bridge back
+p00r bridge status
+p00r bridge status --wait</code></pre>
+<p>Without an amount, it sends 0.008. Your payment must come from one note, and the note must also cover the fee. There are two ways to be paid:</p>
+<ul>
+<li><strong>Fast:</strong> another worker pays you first. This took 84 seconds in one project run.</li>
+<li><strong>Slow:</strong> the normal claim, after a final checkpoint: 20 to 60 minutes. Use <code>--wait</code>.</li>
+</ul>
+<p>If the command stops, do not start again. <code>bridge status --wait</code> goes on with the same transfer.</p>
+<p><img class="diagram" src="diagrams/bridge-back.svg" width="1218" height="1243" alt="Sequence diagram of a bridge back. bob reserves a fill on an LP's entry order through the house executor, then pays the LP's receiver from one note. A fronter may buy his payout early. Otherwise he waits for a final checkpoint, proves the payment on his machine, and hands the claim kit to the house, which claims. Watchers can challenge. A fronter can pay him while the claim waits, or the claim settles to his credit after the challenge window."></p>
+<h3 id="bridge-more">More bridge commands</h3>
+<pre tabindex="0" data-lang="sh"><code>p00r orders
+p00r bridge cancel
+p00r escrow withdraw
+p00r zec address
+p00r zec send UTEST_ADDRESS 0.001</code></pre>
+<p><code>bridge cancel</code> tells you when an open exit expires. After that, <code>escrow withdraw</code> takes your credit back to your address.</p>
+<p>The shielded wallet scans our chain from block 0 unless you give a birthday. <code>zec address</code> prints the current height. Note it when you make new words, and pass it later: <code>--birthday</code> or <code>P00R_BIRTHDAY</code>.</p>
+
+<h2 id="p00l">Private p00l payments</h2>
+<p>These commands need <code>P00R_CODE</code>. Assets are tzZEC, pUSD, pBTC and pETH. tzZEC is test zZEC.</p>
+<pre tabindex="0" data-lang="sh"><code>p00r pool deposit tzZEC 0.02
+p00r pool balance
+p00r pool send P00L_ADDRESS tzZEC 0.005
+p00r pool withdraw tzZEC 0.005</code></pre>
+<ul>
+<li><strong>Deposit tzZEC first.</strong> The relayer takes its fee for sends and withdrawals in tzZEC. A deposit pays its fee in its own asset.</li>
+<li><strong>The address:</strong> use the receiver's full p00l address or payment link. The short address works after the receiver runs <code>pool register</code>.</li>
+<li><strong>The withdrawal is public.</strong> Add <code>--to 0x...</code> to send it to another address.</li>
+</ul>
+<p>In project runs a deposit took 12 to 15 seconds, and a withdrawal 24 to 33 seconds. The first <code>pool balance</code> is slower: it reads the p00l's history.</p>
+<h3 id="register">Publish your p00l key</h3>
+<p>This lets people pay your short address, and you need it for a name. It is free and needs no code. The registration is public.</p>
+<pre tabindex="0" data-lang="sh"><code>p00r pool register --check
+p00r pool register</code></pre>
+
+<h2 id="swap">Swap</h2>
+<pre tabindex="0" data-lang="sh"><code>p00r swap quote tzZEC pUSD 0.005
+p00r swap tzZEC pUSD 0.005</code></pre>
+<p>The quote shows the price, the spread, the sources and how long it is valid. You then accept or refuse it. A swap is worth 1 to 1,000 USD. It has two transfers: you pay the desk, and the desk pays you. You trust the project for the second one.</p>
+
+<h2 id="names">p00rnames</h2>
+<pre tabindex="0" data-lang="sh"><code>p00r name resolve alice.p00r
+p00r name show alice.p00r
+p00r pool register
+p00r name claim alice
+p00r pay bob.p00r pUSD 5</code></pre>
+<p>A name points at your p00l address. It has 3 to 63 characters: a-z, 0-9 and hyphens. One code claims one name, so choose your own label. <code>alice.p00r</code>, <code>alice.poor</code>, <code>alice.pobre</code> and <code>alice.pauvre</code> are the same name.</p>
+<p><code>name show</code> and <code>name resolve</code> need no words and no code. <code>pay</code> is a private p00l transfer. It needs pUSD and a little tzZEC in your p00l wallet.</p>
+<pre tabindex="0" data-lang="sh"><code>p00r name set alice.p00r zcash mine
+p00r name set alice.p00r p00l mine
+p00r name key
+p00r name transfer alice.p00r 0xNAME_KEY
+p00r name renew alice.p00r
+p00r name release alice.p00r
+p00r name delegate alice.p00r
+p00r name receive-address alice.p00r</code></pre>
+<p>A transfer clears the payment records. The new owner sets their own with <code>name set</code>. Two fields, <code>evm</code> and <code>zcash-transparent</code>, are public: they link every payment to the name.</p>
+
+<h2 id="multichain">Between Base and Arbitrum (in testing)</h2>
+<p>These commands move test assets between p00ls on Base Sepolia and Arbitrum Sepolia. <strong>Do not plan a hackathon demo on them.</strong> From Base, one journey takes more than 5 days. The default pilot accepts transfers only from its operator. No complete journey is recorded in the repository yet.</p>
+<pre tabindex="0" data-lang="sh"><code>p00r mc send --from base --to arb --asset mUSD --amount 100
+p00r mc status
+p00r mc claim</code></pre>
+<p>The steps <code>mc push</code>, <code>mc forward</code>, <code>mc finalize</code> and <code>mc execute</code> are optional. The project's relayer does them.</p>
+
+<h2 id="scripts">Use it from a script</h2>
+<p>Add <code>--json</code> for one JSON object on standard output. Progress goes to standard error. Commands that ask a question need <code>--yes</code>.</p>
+<pre tabindex="0" data-lang="sh"><code>p00r --json balance
+p00r --json swap quote tzZEC pUSD 0.005
+p00r --json --yes swap tzZEC pUSD 0.005
+p00r --json name resolve alice.p00r</code></pre>
+<p>Shells do not use aliases in scripts. Write <code>--words-file</code> there. The shape of some answers, from the source:</p>
+<div class="tw"><table><thead><tr><th>Command</th><th>Fields</th></tr></thead><tbody>
+<tr><td><code>balance</code></td><td><code class="field">address</code>, <code class="field">chainId</code>, <code class="field">balances</code> (amounts as text, by symbol)</td></tr>
+<tr><td><code>swap quote</code></td><td><code class="field">quote</code>, <code class="field">secsLeft</code></td></tr>
+<tr><td><code>swap</code></td><td><code class="field">swap</code> (with <code class="field">paid</code>, <code class="field">payout</code>, <code class="field">late</code>), <code class="field">balance</code></td></tr>
+<tr><td><code>pool send</code></td><td><code class="field">send</code> (with <code class="field">tx</code>, <code class="field">fees</code>, <code class="field">feeAsset</code>, <code class="field">proveMs</code>), <code class="field">balance</code></td></tr>
+<tr><td><code>bridge out</code></td><td><code class="field">orderId</code>, <code class="field">openTx</code>, <code class="field">fills</code>, <code class="field">arrived</code> (base units), <code class="field">times</code></td></tr>
+<tr><td><code>name claim</code></td><td><code class="field">claim</code> (with <code class="field">label</code>, <code class="field">owner</code>, <code class="field">tx</code>)</td></tr>
+</tbody></table></div>
+<p>Exit codes: 0 for success, 1 when the command fails, 2 when the arguments are wrong. Errors go to standard error and start with <code>p00r:</code>.</p>
+
+<h2 id="files">Files it keeps</h2>
+<p>Saved read points, Tor's state and an unfinished bridge back are in <code>$XDG_DATA_HOME/p00r</code>, or <code>~/.local/share/p00r</code>. No words or keys are written there. <code>p00r cache clear</code> removes the saved read points.</p>
+
+<h2 id="reference">Full reference</h2>
+<p>Every command and option, with the help text of the source: <a href="reference.html">Command reference</a>.</p>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

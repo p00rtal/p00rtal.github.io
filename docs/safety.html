@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="What is tested, what is not, and what is not private. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>Safety and status · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html" aria-current="page">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>Safety and status</h1>
+<p>p00rtal is research software on a private testnet. Use test coins only.</p>
+
+<h2 id="status">Status</h2>
+<ul>
+<li><strong>Unaudited.</strong> The reviews so far are AI pre-audits. The one of 9 December 2026 found 0 Critical, 1 High, 5 Medium and 6 Low issues. The High and two Mediums are fixed. The others are still planned work. No professional has audited the code.</li>
+<li><strong>Used on the private testnet:</strong> the bridge both ways, p00l deposits, payments and withdrawals, swaps, and p00rnames. Project runs of these are recorded in the repository.</li>
+<li><strong>In testing:</strong> transfers between Base and Arbitrum.</li>
+<li><strong>Planned:</strong> Zcash's official testnet, at the public testnet stage.</li>
+<li><strong>Not on mainnet.</strong> Do not send real ETH, ZEC or tokens to any address in these pages.</li>
+</ul>
+
+<h2 id="trust">What you trust today</h2>
+<ul>
+<li><strong>The project runs all the workers.</strong> They can stop.</li>
+<li><strong>The swap desk is the project.</strong> You pay first, then it pays you.</li>
+<li><strong>The bridge's proof check on this testnet uses test attesters</strong> that the project runs.</li>
+<li><strong>The site gives you the config.</strong> Compare its addresses with <a href="networks.html#contracts">this list</a> if you have a doubt.</li>
+</ul>
+
+<h2 id="pq">Post-quantum parts, exactly</h2>
+<div class="tw"><table><thead><tr><th>Part</th><th>Today</th></tr></thead><tbody>
+<tr><td>p00l spend proofs</td><td>Hash-based STARKs. 62 bits of soundness proven, about 101.5 estimated, pending a cryptographer's check.</td></tr>
+<tr><td>p00l note encryption</td><td>X25519 together with ML-KEM-768</td></tr>
+<tr><td>Orders sealed to the executor</td><td>X25519 together with ML-KEM-768</td></tr>
+<tr><td>Signatures of accounts, orders and names</td><td>Not post-quantum: secp256k1</td></tr>
+<tr><td>The bridge's payment proof</td><td>Not post-quantum</td></tr>
+<tr><td>Tor</td><td>Not post-quantum</td></tr>
+<tr><td>Zcash's own cryptography</td><td>Not post-quantum</td></tr>
+</tbody></table></div>
+<p>Please copy these words exactly when you describe p00rtal. Do not say that the whole system is post-quantum.</p>
+
+<h2 id="privacy">What is private and what is not</h2>
+<ul>
+<li><strong>Hidden inside a p00l:</strong> the amount, the sender and the receiver of a payment.</li>
+<li><strong>Public:</strong> p00l deposits and withdrawals, with the amount and the 0x address.</li>
+<li><strong>Public:</strong> the Base side of the bridge: the order, its amount and your 0x address. The Zcash side is shielded.</li>
+<li>The swap desk knows the pair, the amount and the p00l address that it pays.</li>
+<li>Tor hides your IP address from us. It does not hide what you do on a public chain.</li>
+<li>This test network has few users, so do not treat this stage as real privacy.</li>
+<li>A deposit and a withdrawal of the same amount, close in time, are easy to link.</li>
+<li>The relayer and the desk see your invite code with each request. They can link your requests to each other.</li>
+<li>A name is public. If you set <code>evm</code> or <code>zcash-transparent</code>, payments to them are public too.</li>
+<li>An RPC sees which addresses and names you ask for.</li>
+</ul>
+
+<h2 id="app">If you build an app for other people</h2>
+<ul>
+<li>Say on the first screen: private testnet, test coins only, unaudited.</li>
+<li>Keep the words on the user's device. Never log them, and never send them anywhere.</li>
+<li>Do not put invite codes in your repository or your client code.</li>
+<li>Show the amount, the asset and the receiver before each signature.</li>
+<li>Say when a payment is public.</li>
+<li>Load no analytics on a page that shows addresses or names.</li>
+</ul>
+
+<h2 id="report">Report a security problem</h2>
+<ol>
+<li><strong>Tell me in private first.</strong> Send a direct message to 0xoucan on the Zcash forum. Say what can go wrong and how to repeat it. Use test coins and your own accounts only.</li>
+<li><strong>Give time for a fix</strong> before you publish anything. We agree on a date together.</li>
+<li><strong>Then send a pull request</strong> if you have a fix. Each one is reviewed before it is merged.</li>
+</ol>
+<p>A pull request or an issue is public. Do not open one for a security problem until we agree on it. For any other bug or improvement, open it directly at <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>.</p>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

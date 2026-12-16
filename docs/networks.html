@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Chains, contracts, assets and limits. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>Networks and addresses · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html" aria-current="page">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>Networks and addresses</h1>
+<p>p00rtal uses two test networks: one public, one our own.</p>
+<div class="tw"><table><thead><tr><th>Side</th><th>Network</th><th>How you reach it</th></tr></thead><tbody>
+<tr><td>EVM</td><td>Base Sepolia, chain id 84532</td><td>Through our onion, or any Base Sepolia RPC for reads</td></tr>
+<tr><td>Zcash</td><td>p00rtal's own Zcash test chain</td><td>Only through our onion</td></tr>
+</tbody></table></div>
+
+<h2 id="zcash">Our Zcash chain is not Zcash's testnet</h2>
+<div class="note"><p><strong>p00rtal does not work with Zcash's official testnet yet.</strong> Support for it is planned for a later stage, the public testnet. There is no date.</p></div>
+<p>Today we mine our own small chain. It is closed to outside nodes. For you this means:</p>
+<ul>
+<li>TAZ from an official testnet faucet cannot be used in p00rtal.</li>
+<li>The web app can show a "get TAZ" card. Those coins are for your own testnet wallet, not for p00rtal.</li>
+<li>Our shielded test ZEC cannot be sent to the official testnet. Never try to send it to an address from another wallet.</li>
+<li>Normal Zcash testnet wallets and block explorers do not see our chain. Use <code>p00r zec balance</code> or the web app.</li>
+<li>Our shielded addresses start with <code>utest1</code>. Official testnet unified addresses also start with <code>utest1</code>. The prefix does not tell you the chain.</li>
+<li>Test ZEC comes from our faucet, or from a bridge out.</li>
+</ul>
+<h3 id="taz-plan">The plan for Zcash's testnet</h3>
+<p>A plan for a second edition on Zcash's public testnet is in the repository. It is off by default. Nothing of it is deployed. The main app shows it as "coming soon" until its config names the edition.</p>
+<p><img class="diagram" src="diagrams/taz-testnet.svg" width="1028" height="960" alt="Deployment diagram of the plan for Zcash's public testnet. One new box runs zebrad 8.0.0-rc.1 on the testnet, a light server and the workers, with the fronter off. New contracts on Base Sepolia, with their own test token, tazZEC. A second edition of the app under /testnet/app/, which charlie, an invited tester, reaches with a browser or with p00r --network testnet. The main app links to it only when its config.json names the edition. The private testnet's chain, boxes and contracts stay unchanged."></p>
+
+<h2 id="live">Read the live config first</h2>
+<p>The site publishes its configuration at <code>/app/config.json</code> on the onion. Read addresses from there when your program starts. <code>Config::fetch</code> does this in Rust, and <code>p00r</code> does it on every run. We may deploy new contracts.</p>
+<p>The tables below are copied from files in the repository when this page is built. The committed copy of the config does not have the two registries. The live config has them, under <code>names</code> and <code>keyRegistry</code>.</p>
+
+<h2 id="contracts">Contracts on Base Sepolia</h2>
+<div class="tw"><table><thead><tr><th>Contract</th><th>Address</th></tr></thead><tbody>
+<tr><td>Bridge escrow (<code>P00rtalEscrow</code>)</td><td><code>0x33fde0e5cca61171d6c84a02f7b9990a51900604</code></td></tr>
+<tr><td>Zcash light client (<code>ZcashLightClient</code>)</td><td><code>0xb7d852a9262e771bd7e31ba411858022811ffed8</code></td></tr>
+<tr><td>p00l (<code>PrivatePoolV2Split</code>)</td><td><code>0x801df9e68aba0eae1c4d1ce432961aa209d73096</code></td></tr>
+<tr><td>p00l deposit relay (<code>DepositRelay</code>)</td><td><code>0x2fda96f5b27dd3ec006b61050fc0ba0d4c16bfbb</code></td></tr>
+<tr><td>p00l proof verifier (<code>PoolStarkVerifierP2</code>)</td><td><code>0x6a591040dfaa2b8367e0aac3d4265be79129c87c</code></td></tr>
+<tr><td>p00l key registry (<code>P00lKeyRegistry</code>)</td><td><code>0x1dd49b70773e4e2cfb338832b0e659cc59880ba8</code></td></tr>
+<tr><td>Names (<code>P00rNameRegistry</code>)</td><td><code>0x1DBCE6262C5FAaf81b769D83E9e05b16775e466e</code></td></tr>
+</tbody></table></div>
+<p>Start log reads at block 68236296 for the escrow and at block 68520384 for the p00l. Ask for at most 5000 blocks in one request.</p>
+
+<h2 id="assets">Test assets</h2>
+<p>All have no value.</p>
+<div class="tw"><table><thead><tr><th>Symbol</th><th>Decimals</th><th>p00l asset id</th><th>Address</th></tr></thead><tbody>
+<tr><td>tzZEC (test zZEC)</td><td>8</td><td>1</td><td><code>0x6965e34ec9dcb5773213c99c280f7a7c36879315</code></td></tr>
+<tr><td>pUSD</td><td>6</td><td>2</td><td><code>0xd30b58dfe983e65bedabd45ccd4471990200e1a5</code></td></tr>
+<tr><td>pBTC</td><td>8</td><td>3</td><td><code>0xa73babd56aeb014326eb77cdf667d1c7a0ed4c95</code></td></tr>
+<tr><td>pETH</td><td>18</td><td>4</td><td><code>0x56a5fb172403de08c986bd719e366462585aa24a</code></td></tr>
+</tbody></table></div>
+
+<h2 id="limits">Limits</h2>
+<div class="tw"><table><thead><tr><th>Action</th><th>Limit</th></tr></thead><tbody>
+<tr><td>Bridge out</td><td>0.00025 to 0.01 test zZEC for one exit</td></tr>
+<tr><td>Swap</td><td>1 to 1,000 USD of test value; 10 swaps and 2,000 USD a day for one code</td></tr>
+<tr><td>Swap quote</td><td>one every 5 seconds, 200 a day</td></tr>
+<tr><td>p00l relayer</td><td>about 24 relayed actions a day for one code</td></tr>
+<tr><td>Name</td><td>one for each code; 3 to 63 characters</td></tr>
+</tbody></table></div>
+<p>This run of the test network ends on 5 January 2027, 14:59 UTC. After that, the faucet gives no new coins and the contracts may be replaced.</p>
+
+<h2 id="paths">Paths on the onion</h2>
+<p>The SDK uses these paths for you. This list helps you read its logs.</p>
+<div class="tw"><table><thead><tr><th>Path</th><th>Use</th></tr></thead><tbody>
+<tr><td><code class="path">/app/config.json</code></td><td>addresses and settings</td></tr>
+<tr><td><code class="path">/rpc</code></td><td>Base Sepolia JSON-RPC, read methods only</td></tr>
+<tr><td><code class="path">/faucet/v1/</code></td><td>the faucet</td></tr>
+<tr><td><code class="path">/intent/v1/intent</code></td><td>signed orders and name requests, sent by the project's executor</td></tr>
+<tr><td><code class="path">/poolrelay/v1/pool/relay</code></td><td>the p00l relayer</td></tr>
+<tr><td><code class="path">/swapdesk/v1/swap</code></td><td>the swap desk</td></tr>
+<tr><td><code class="path">/zc/v1/</code></td><td>compact blocks of our Zcash chain</td></tr>
+</tbody></table></div>
+
+<h2 id="multichain">Multichain pilot</h2>
+<p>The pilot also uses Arbitrum Sepolia (421614) and Ethereum Sepolia (11155111). It is in testing, and no complete journey is recorded in the repository yet. Its addresses are in <code>crates/p00r-sdk/src/mc-pilot.json</code>.</p>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

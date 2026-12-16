@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="A small complete program for one private payment. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>Starter app in Rust · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html" aria-current="page">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>Starter app in Rust</h1>
+<p>This is a small complete program for one private payment. It checks the chain, asks the user, and explains each failure. Do you want to compile nothing? Use the <a href="app.html">Python or Node starter</a>. This one needs a Tor that already runs: the Tor service, or Tor Browser left open.</p>
+<p>It compiles from p00rtal commit <code>8ed5de5</code>.</p>
+
+<h2 id="steps">Build and run it</h2>
+<p>First do the <a href="index.html#quick-start">quick start</a>: you need its words file and test coins. You also need a clone of the repository, Rust and a C compiler.</p>
+<p><strong>1. Put it in the clone.</strong> The folder must be <code>tools/p00l-pay</code>, because the paths need it. The lockfile of the SDK demo keeps the dependency versions. Here the clone is in your home folder.</p>
+<pre tabindex="0" data-lang="sh"><code>cd ~/p00rtal
+mkdir -p tools/p00l-pay/src
+cp tools/sdk-demo/Cargo.lock tools/p00l-pay/
+cd tools/p00l-pay</code></pre>
+<p><strong>2. Save the two files</strong> below. Then build (network: crates.io):</p>
+<pre tabindex="0" data-lang="sh"><code>cargo build --release</code></pre>
+<p><strong>3. Put tzZEC in the p00l, then pay</strong> (network: Tor). The first line waits for your invite code and does not show it. A p00l is a shielded pool. The project's relayer sends your payment to the chain, and takes a small fee in tzZEC, which is test zZEC. For a first test, pay your own full p00l address from <code>words restore</code>.</p>
+<pre tabindex="0" data-lang="sh"><code>read -rs P00R_CODE &amp;&amp; export P00R_CODE
+p00r --words-file ~/p00r-words.txt pool deposit tzZEC 0.02
+./target/release/p00l-pay ~/p00r-words.txt P00L_ADDRESS tzZEC 0.005</code></pre>
+<p><em>It worked if</em> you see <code>paid:</code> and a transaction id.</p>
+
+<h2 id="starter-cargo"><code>Cargo.toml</code></h2>
+<p>Save this as <code>tools/p00l-pay/Cargo.toml</code>.</p>
+<pre tabindex="0" data-lang="file"><code>[package]
+name = "p00l-pay"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Keep this folder at tools/p00l-pay in a clone of github.com/p00rtal/p00rtal: the paths need it.
+[workspace]
+
+[dependencies]
+p00r-sdk = { path = "../../crates/p00r-sdk", features = ["net"] }
+p00r-cli = { path = "../../crates/p00r-cli", default-features = false }
+serde_json = { version = "=1.0.154", default-features = false, features = ["std"] }
+
+# The proofs are very slow without this in a debug build.
+[profile.dev.package."*"]
+opt-level = 3</code></pre>
+
+<h2 id="starter-main"><code>src/main.rs</code></h2>
+<p>Save this as <code>tools/p00l-pay/src/main.rs</code>. The flow is the same as <code>pool_send</code> in <code>tools/sdk-demo</code>.</p>
+<pre tabindex="0" data-lang="file"><code>//! One private payment inside a p00l, on the p00rtal private testnet. Test coins only.
+//! Usage: p00l-pay WORDS_FILE TO ASSET AMOUNT   (the invite code in P00R_CODE)
+
+use p00r_cli::pool::{Kind, Recipient, Wallet, parse_amount};
+use p00r_cli::secret::read_words_file;
+use p00r_cli::{cache, code, words};
+use p00r_sdk::net::site::{Config, PRIVATE_TESTNET_CHAIN, Rpc};
+use p00r_sdk::net::transport::{DEFAULT_BASE, SocksHttp, choose_proxy, local_socks_answers};
+use serde_json::json;
+use std::path::Path;
+use std::process::ExitCode;
+
+fn say(line: &amp;str) {
+    eprintln!("  {line}");
+}
+
+fn ask(question: &amp;str) -&gt; bool {
+    eprint!("{question} [y/N] ");
+    let mut answer = String::new();
+    std::io::stdin().read_line(&amp;mut answer).is_ok() &amp;&amp; matches!(answer.trim(), "y" | "yes")
+}
+
+fn run() -&gt; Result&lt;(), String&gt; {
+    let args: Vec&lt;String&gt; = std::env::args().skip(1).collect();
+    let [file, to, symbol, amount] = args.as_slice() else {
+        return Err("usage: p00l-pay WORDS_FILE TO ASSET AMOUNT".into());
+    };
+    let invite = code::invite_code(&amp;std::env::var("P00R_CODE").unwrap_or_default())?;
+    let typed = read_words_file(Path::new(file))?;
+    let secret = words::check(&amp;words::normalize(typed.expose()))?;
+
+    // Tor only: P00R_PROXY, or a Tor that already runs on this machine.
+    let env = std::env::var("P00R_PROXY").ok();
+    let proxy = choose_proxy(None, env.as_deref(), local_socks_answers).url().ok_or("no Tor on port 9050 or 9150: start Tor first")?;
+    let site = SocksHttp::new(DEFAULT_BASE, &amp;proxy)?;
+    let cfg = Config::fetch(&amp;site)?;
+    let chain = Rpc::new(&amp;site).chain_id()?;
+    if cfg.chain_id != PRIVATE_TESTNET_CHAIN || chain != PRIVATE_TESTNET_CHAIN {
+        return Err(format!("refused: chain {chain} is not the private testnet"));
+    }
+
+    // The keys stay in this process. The seed is wiped once the wallet has its keys.
+    let signer = words::evm_signer(&amp;secret)?;
+    let mut seed = words::seed_bytes(&amp;secret)?;
+    let dir = cache::default_dir();
+    let opened = Wallet::open_cached(&amp;site, &amp;cfg, &amp;seed, signer, Some(invite), &amp;say, dir.as_deref());
+    seed.fill(0);
+    let mut wallet = opened?;
+
+    let asset = wallet.p.asset(symbol)?.clone();
+    let units = parse_amount(amount, asset.decimals)?;
+    let (full, short) = match wallet.recipient(to)? {
+        Recipient::P00l { to, short, .. } =&gt; (to, short),
+        Recipient::Public { why, .. } =&gt; return Err(format!("not sent: {why}")),
+    };
+    wallet.can_spend(&amp;asset, units, Kind::Transfer)?;
+    if !ask(&amp;format!("Pay {amount} {} to {short}?", asset.symbol)) {
+        return Err("refused by the user: nothing was sent".into());
+    }
+    let done = wallet.transact(&amp;asset, units, &amp;json!({ "to": full }), Kind::Transfer)?;
+    println!("paid: {}", done.tx);
+    Ok(())
+}
+
+fn main() -&gt; ExitCode {
+    match run() {
+        Ok(()) =&gt; ExitCode::SUCCESS,
+        Err(why) =&gt; {
+            eprintln!("p00l-pay: {why}");
+            ExitCode::FAILURE
+        }
+    }
+}</code></pre>
+
+<h2 id="change">What to change first</h2>
+<ul>
+<li>Replace <code>ask</code> with your own screen. Keep the question.</li>
+<li>Take the receiver and the amount from your app.</li>
+<li>Pay a name in place of an address: see <a href="rust.html#pay">Pay a name</a>.</li>
+</ul>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

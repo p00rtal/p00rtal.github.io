@@ -1,0 +1,1917 @@
+# p00rtal developer docs
+
+> How to build on p00rtal, a bridge to shielded ZEC, and its p00ls: the command line, the Rust SDK and the web package. Stage: private testnet. Test coins only. Unaudited.
+
+# Hacker's kit
+Source: index.html
+
+Build something that pays in private. p00rtal moves test money between Base and shielded ZEC. Your app can also pay people without showing who paid, or how much.
+
+Stage: private testnet. Test coins with no value. Unaudited.
+
+**First, ask for an invite code.** It is personal and gets you free test coins. [Ask today](access.html#code): a person answers.
+
+## Pick your path {#paths}
+
+- **[No code.](nocode.html)** Try it in your browser. Good for designers and writers.
+- **[Command line.](index.html#quick-start)** Four steps, below. Use it from any language.
+- **[Build an app.](app.html)** Change a small Python or Node program, or [one in Rust](starter.html).
+
+## Quick start: command line {#quick-start}
+
+You need Linux and your invite code.
+
+**1. Build the tool.** You need [Rust](https://rustup.rs) and a C compiler. It took us 25 minutes, so do it before the event.
+
+```sh
+git clone https://github.com/p00rtal/p00rtal
+cd p00rtal/crates/p00r-cli
+cargo build --release --locked
+export PATH="$PWD/target/release:$PATH"
+p00r help
+```
+
+Use a test machine or a separate user account: see [Before you run it](cli.html#before).
+
+*It worked if* you see a list of commands.
+
+**2. Make your test keys.** This saves the 24 secret words your keys come from.
+
+```sh
+umask 077
+test -s ~/p00r-words.txt || p00r --json words new --show | sed -n 's/.*"words":"\([a-z ]*\)".*/\1/p' > ~/p00r-words.txt
+p00r --words-file ~/p00r-words.txt words restore
+```
+
+*It worked if* you see your EVM and shielded addresses.
+
+**3. Get test coins.** It waits without a message: paste your invite code and press Enter. It takes about a minute.
+
+```sh
+p00r --words-file ~/p00r-words.txt faucet claim -
+```
+
+*It worked if* you see `arrived at …`
+
+**4. Cross the bridge.** This turns test ZEC on Base into shielded test ZEC. Answer `y`. A new wallet's first balance read takes a few minutes.
+
+```sh
+p00r --words-file ~/p00r-words.txt bridge out 0.005
+```
+
+*It worked if* you see `bridged out: …` That is one real action to build on.
+
+Failed? Find the message in [Troubleshooting](troubleshooting.html).
+
+## Project ideas {#ideas}
+
+- **Tip jar:** people send you private tips.
+- **Pay a name:** a wallet that can pay `alice.p00r`.
+- **Careful agent:** an AI prepares a payment, and a person says yes.
+- **Bridge monitor:** show where a transfer is now.
+- **Guide:** teach the first steps in Russian, Kazakh or Spanish.
+
+[More ideas](ideas.html), [everything you can build on](build-on.html), and [what does not exist yet](build-on.html#missing).
+
+## The challenge {#challenge}
+
+For Zcash Build Weekend Kazakhstan, 19-20 December 2026.
+
+| Prize | For |
+|---|---|
+| US$100 | Best p00rtal integration |
+| US$50, shared | Other projects that qualify |
+
+Your project must:
+
+- complete one real p00rtal action on the private testnet;
+- never ask a visitor for their 24 words;
+- say what to do when something fails, or when the user says no;
+- have public code, and a README with the p00rtal commit you used;
+- have a public demo video on X or YouTube;
+- follow the event's own rules.
+
+[The full rules, and how we choose.](ideas.html#rules)
+
+## Three mistakes to avoid {#mistakes}
+
+- **Sharing secrets.** Keep your words and code out of git, screenshots and chats.
+- **Sending TAZ.** Coins of Zcash's official testnet do not work here yet: they would not arrive.
+- **Going around Tor.** p00rtal uses Tor to hide your IP address. Leave it on.
+
+[More mistakes.](ideas.html#mistakes)
+
+## Get help {#help}
+
+Open an issue at [github.com/p00rtal/p00rtal](https://github.com/p00rtal/p00rtal/issues). Give the command and full message, but never your words or code. A security problem? [Tell me in private first.](safety.html#report)
+
+# No code: try it in your browser
+Source: nocode.html
+
+You can do one real action in the web app, with no code. It takes a few minutes. You need an [invite code](access.html#code): a personal code that gets you free test coins.
+
+## 1. Open the app {#open}
+
+Install [Tor Browser](https://www.torproject.org/download/), start it and press "Connect". Keep the "Standard" security level. Then open this address:
+
+```text
+http://45ljqkgcrffiv6pfmdnba56kzhjci4p5qwf2ipgmu3r7rb2srjb4s7id.onion/app/
+```
+
+*It worked if* the top line says "stage: private testnet". The first visit can be slow.
+
+It also works in Tor Browser for Android. We have not tested an iPhone.
+
+## 2. Make your test keys {#keys}
+
+1. Press `connect wallet`, then `make my 24 words`.
+2. Write the 24 words and the birthday height on paper. The words are your keys. The height is a number that makes a later visit faster.
+3. Press `I wrote them down`. Type the two words that the app asks for.
+
+*It worked if* the app says `Saved. The bridge is open.`
+
+Keep the tab open. If you close it, the app forgets your keys, and you need your paper.
+
+## 3. Get test coins {#coins}
+
+Press `get test coins` and paste your invite code. Wait about a minute on a PC, or two on a phone.
+
+*It worked if* you see a balance of test zZEC. This is a test copy of ZEC on Base. It has no value.
+
+## 4. Cross the bridge {#bridge}
+
+1. Choose "out" at the top of the card.
+2. Type an amount from 0.00025 to 0.01.
+3. Press `bridge to shielded ZEC`.
+
+*It worked if* the tracker moves from "locked" to "paid". You then have shielded test ZEC, and nobody can see its amount on the Zcash side. This often takes one or two minutes.
+
+## What you can make {#next}
+
+- A guide or a video of these four steps, in Russian, Kazakh or Spanish.
+- A better design of one screen, with what you found hard.
+- A picture that explains what is public and what is hidden. [Here are the facts.](safety.html#privacy)
+
+For the challenge, your project needs one real action. [See the rules.](ideas.html#rules)
+
+Never show your 24 words or your invite code in a video. If something stops, the app says why. You can also ask in [an issue](https://github.com/p00rtal/p00rtal/issues).
+
+# Command line
+Source: cli.html
+
+`p00r` is the command line for every p00rtal flow. It makes the proofs on your machine and talks to the onion only.
+
+## Before you run it {#before}
+
+- **Use a safe place.** Take a separate test machine, a virtual machine or a separate user account. Keep real wallets and important files off it.
+- **Use test words only.** Make new words here. Never use the words of a real wallet. Use test coins only.
+- **Know the risk.** This software is unaudited. You get it as is, under MIT or Apache-2.0, and you run it at your own responsibility.
+
+## Build it {#build}
+
+There is no ready-made binary yet. It is not on crates.io. To build from source you need:
+
+- Linux. The code uses Unix file permissions, so it does not build on Windows. We have no record of a macOS test.
+- Rust, current stable, from [rustup.rs](https://rustup.rs). The code needs at least 1.88. Some dependencies may need a newer one.
+- A C compiler. Some dependencies (TLS, SQLite, compression) contain C code.
+
+```sh
+git clone https://github.com/p00rtal/p00rtal
+cd p00rtal/crates/p00r-cli
+cargo build --release --locked
+export PATH="$PWD/target/release:$PATH"
+p00r help
+```
+
+On our laptop, with two build jobs, this took 25 minutes and 1.3 GB of disk. It compiles from p00rtal commit `8ed5de5`. Note your own commit with `git rev-parse --short HEAD`.
+
+Keep the whole clone: the crate uses other crates of the repository. The lockfile has more than 600 packages, because Tor is built in. Build it before the event, not during it.
+
+If your machine already runs Tor, you can leave the built-in Tor out. This is a smaller build:
+
+```sh
+cargo build --release --locked --no-default-features
+```
+
+## Make test keys {#keys}
+
+24 words give you all your keys: the EVM address, the shielded Zcash address, the p00l address and the name key. Make new words for testing. Never use words that hold real money.
+
+The short way saves the words straight into a file that only you can read. It does nothing if you already have the file:
+
+```sh
+umask 077
+test -s ~/p00r-words.txt || p00r --json words new --show | sed -n 's/.*"words":"\([a-z ]*\)".*/\1/p' > ~/p00r-words.txt
+```
+
+That file is then the only copy of your keys. If you want a copy on paper, use the long way. Show the words:
+
+```sh
+p00r words new --show
+```
+
+Write them down. Then put them in a file that only you can read, on one line, without the numbers:
+
+```sh
+umask 077
+nano ~/p00r-words.txt
+chmod 600 ~/p00r-words.txt
+p00r --words-file ~/p00r-words.txt words restore
+```
+
+`words restore` shows your public parts again: the EVM address, the shielded address (`utest1...`), two viewing keys, and the p00l address in its short form, its full form and as a payment link. The viewing keys cannot spend, but they show your history. Keep them private too.
+
+`p00r` never takes the words from the command line, because they would stay in your shell's history.
+
+## Get test coins {#coins}
+
+Put the code in the environment without showing it. Then give it to the faucet on standard input:
+
+```sh
+read -rs P00R_CODE && export P00R_CODE
+printf '%s\n' "$P00R_CODE" | p00r --words-file ~/p00r-words.txt faucet claim -
+p00r --words-file ~/p00r-words.txt balance
+```
+
+In project runs the faucet took 49 to 59 seconds. Your machine first does a short proof of work. The faucet pays each code once.
+
+To type less, make an alias. The next examples use it:
+
+```sh
+alias p00r='p00r --words-file ~/p00r-words.txt'
+```
+
+## Bridge {#bridge}
+
+The bridge needs no invite code and no ETH. The project's executor sends your signed order.
+
+### Test zZEC to shielded test ZEC {#bridge-out}
+
+```sh
+p00r bridge out 0.005
+p00r zec balance
+```
+
+One exit is 0.00025 to 0.01 test zZEC. The command asks before it signs. It then follows the order until the ZEC arrives.
+
+![Sequence diagram of a bridge out. alice signs a permit and an exit order, and the house executor opens the order on the escrow. An LP reserves a fill and pays shielded test ZEC to one of her one-time receivers. Her wallet sees it arrive. Later the LP claims with a Lane P proof, watchers can challenge, and the claim settles. If no LP pays before the order expires, her test zZEC comes back as credit that she can withdraw.](diagrams/bridge-out.svg)
+
+### Shielded test ZEC to test zZEC {#bridge-back}
+
+```sh
+p00r bridge back
+p00r bridge status
+p00r bridge status --wait
+```
+
+Without an amount, it sends 0.008. Your payment must come from one note, and the note must also cover the fee. There are two ways to be paid:
+
+- **Fast:** another worker pays you first. This took 84 seconds in one project run.
+- **Slow:** the normal claim, after a final checkpoint: 20 to 60 minutes. Use `--wait`.
+
+If the command stops, do not start again. `bridge status --wait` goes on with the same transfer.
+
+![Sequence diagram of a bridge back. bob reserves a fill on an LP's entry order through the house executor, then pays the LP's receiver from one note. A fronter may buy his payout early. Otherwise he waits for a final checkpoint, proves the payment on his machine, and hands the claim kit to the house, which claims. Watchers can challenge. A fronter can pay him while the claim waits, or the claim settles to his credit after the challenge window.](diagrams/bridge-back.svg)
+
+### More bridge commands {#bridge-more}
+
+```sh
+p00r orders
+p00r bridge cancel
+p00r escrow withdraw
+p00r zec address
+p00r zec send UTEST_ADDRESS 0.001
+```
+
+`bridge cancel` tells you when an open exit expires. After that, `escrow withdraw` takes your credit back to your address.
+
+The shielded wallet scans our chain from block 0 unless you give a birthday. `zec address` prints the current height. Note it when you make new words, and pass it later: `--birthday` or `P00R_BIRTHDAY`.
+
+## Private p00l payments {#p00l}
+
+These commands need `P00R_CODE`. Assets are tzZEC, pUSD, pBTC and pETH. tzZEC is test zZEC.
+
+```sh
+p00r pool deposit tzZEC 0.02
+p00r pool balance
+p00r pool send P00L_ADDRESS tzZEC 0.005
+p00r pool withdraw tzZEC 0.005
+```
+
+- **Deposit tzZEC first.** The relayer takes its fee for sends and withdrawals in tzZEC. A deposit pays its fee in its own asset.
+- **The address:** use the receiver's full p00l address or payment link. The short address works after the receiver runs `pool register`.
+- **The withdrawal is public.** Add `--to 0x...` to send it to another address.
+
+In project runs a deposit took 12 to 15 seconds, and a withdrawal 24 to 33 seconds. The first `pool balance` is slower: it reads the p00l's history.
+
+### Publish your p00l key {#register}
+
+This lets people pay your short address, and you need it for a name. It is free and needs no code. The registration is public.
+
+```sh
+p00r pool register --check
+p00r pool register
+```
+
+## Swap {#swap}
+
+```sh
+p00r swap quote tzZEC pUSD 0.005
+p00r swap tzZEC pUSD 0.005
+```
+
+The quote shows the price, the spread, the sources and how long it is valid. You then accept or refuse it. A swap is worth 1 to 1,000 USD. It has two transfers: you pay the desk, and the desk pays you. You trust the project for the second one.
+
+## p00rnames {#names}
+
+```sh
+p00r name resolve alice.p00r
+p00r name show alice.p00r
+p00r pool register
+p00r name claim alice
+p00r pay bob.p00r pUSD 5
+```
+
+A name points at your p00l address. It has 3 to 63 characters: a-z, 0-9 and hyphens. One code claims one name, so choose your own label. `alice.p00r`, `alice.poor`, `alice.pobre` and `alice.pauvre` are the same name.
+
+`name show` and `name resolve` need no words and no code. `pay` is a private p00l transfer. It needs pUSD and a little tzZEC in your p00l wallet.
+
+```sh
+p00r name set alice.p00r zcash mine
+p00r name set alice.p00r p00l mine
+p00r name key
+p00r name transfer alice.p00r 0xNAME_KEY
+p00r name renew alice.p00r
+p00r name release alice.p00r
+p00r name delegate alice.p00r
+p00r name receive-address alice.p00r
+```
+
+A transfer clears the payment records. The new owner sets their own with `name set`. Two fields, `evm` and `zcash-transparent`, are public: they link every payment to the name.
+
+## Between Base and Arbitrum (in testing) {#multichain}
+
+These commands move test assets between p00ls on Base Sepolia and Arbitrum Sepolia. **Do not plan a hackathon demo on them.** From Base, one journey takes more than 5 days. The default pilot accepts transfers only from its operator. No complete journey is recorded in the repository yet.
+
+```sh
+p00r mc send --from base --to arb --asset mUSD --amount 100
+p00r mc status
+p00r mc claim
+```
+
+The steps `mc push`, `mc forward`, `mc finalize` and `mc execute` are optional. The project's relayer does them.
+
+## Use it from a script {#scripts}
+
+Add `--json` for one JSON object on standard output. Progress goes to standard error. Commands that ask a question need `--yes`.
+
+```sh
+p00r --json balance
+p00r --json swap quote tzZEC pUSD 0.005
+p00r --json --yes swap tzZEC pUSD 0.005
+p00r --json name resolve alice.p00r
+```
+
+Shells do not use aliases in scripts. Write `--words-file` there. The shape of some answers, from the source:
+
+| Command | Fields |
+|---|---|
+| `balance` | `address`, `chainId`, `balances` (amounts as text, by symbol) |
+| `swap quote` | `quote`, `secsLeft` |
+| `swap` | `swap` (with `paid`, `payout`, `late`), `balance` |
+| `pool send` | `send` (with `tx`, `fees`, `feeAsset`, `proveMs`), `balance` |
+| `bridge out` | `orderId`, `openTx`, `fills`, `arrived` (base units), `times` |
+| `name claim` | `claim` (with `label`, `owner`, `tx`) |
+
+Exit codes: 0 for success, 1 when the command fails, 2 when the arguments are wrong. Errors go to standard error and start with `p00r:`.
+
+## Files it keeps {#files}
+
+Saved read points, Tor's state and an unfinished bridge back are in `$XDG_DATA_HOME/p00r`, or `~/.local/share/p00r`. No words or keys are written there. `p00r cache clear` removes the saved read points.
+
+## Full reference {#reference}
+
+Every command and option, with the help text of the source: [Command reference](reference.html).
+
+# Build an app
+Source: app.html
+
+This small program shows your p00l balance, asks you, and makes one private payment. It is the same program in Python and in Node. It runs the `p00r` command and reads its JSON, so you compile nothing for it. You can copy the idea to any language.
+
+A p00l is a shielded pool. Inside it, the chain does not show who pays, who receives, or how much.
+
+Do you prefer Rust, with no other program to run? Use the [Rust starter](starter.html).
+
+## Run it {#run}
+
+**1. Do the [quick start](index.html#quick-start).** You need `p00r`, your words file and test coins. You also need Python 3 or Node. We tested with Python 3.12, Node 20 and Node 24. There are no packages to install.
+
+**2. Put coins in the p00l.** The first line waits for your invite code and does not show it. Paste it and press Enter.
+
+```sh
+read -rs P00R_CODE && export P00R_CODE
+p00r --words-file ~/p00r-words.txt pool deposit tzZEC 0.02
+```
+
+**3. Save one file** from below: [`pay.py`](#python) or [`pay.mjs`](#node).
+
+**4. Pay.** For a first test, pay yourself: replace `P00L_ADDRESS` with your full p00l address from `words restore`. The first balance read on a new wallet takes a few minutes. Run one of these lines:
+
+```sh
+python3 pay.py ~/p00r-words.txt P00L_ADDRESS tzZEC 0.005
+node pay.mjs ~/p00r-words.txt P00L_ADDRESS tzZEC 0.005
+```
+
+*It worked if* you see `paid:` and a transaction id. The receiver can also be a name, such as `alice.p00r`.
+
+## Python: `pay.py` {#python}
+
+It uses the standard library only.
+
+```
+"""One private payment inside a p00l, on the p00rtal private testnet. Test coins only.
+Usage: python3 pay.py WORDS_FILE TO ASSET AMOUNT   (the invite code in P00R_CODE)"""
+import json
+import os
+import subprocess
+import sys
+
+LIMIT = {"balance": 600, "send": 900}  # seconds
+
+
+class Failed(Exception):
+    pass
+
+
+def p00r(words_file, *args):
+    """Run p00r and return its JSON. Only p00r opens the words file."""
+    command = ["p00r", "--json", "--words-file", words_file, *args]
+    limit = int(os.environ.get("PAY_LIMIT_S", LIMIT[args[1]]))
+    try:
+        done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", timeout=limit)
+    except FileNotFoundError:
+        raise Failed("p00r is not on your PATH")
+    except subprocess.TimeoutExpired:
+        then = "Nothing was paid. Try again." if args[1] == "balance" else "The payment may have been sent."
+        raise Failed(f"p00r gave no answer in {limit // 60} minutes and was stopped. {then}")
+    if done.returncode != 0:
+        raise Failed(explain(done.stderr.strip()))
+    try:
+        return json.loads(done.stdout)
+    except ValueError:
+        raise Failed("p00r gave no clear answer")
+
+
+def explain(message):
+    if "no SOCKS proxy" in message or "no Tor:" in message or "Tor: could not start" in message:
+        return f"{message}\nTor does not work here. Start Tor, or try another network."
+    if "the pool relayer refused" in message:
+        return f"{message}\nThe relayer said no. The reason is in the line above."
+    return message
+
+
+def ask(question):
+    try:
+        return input(f"{question} [y/N] ").strip().lower() in ("y", "yes")
+    except EOFError:  # The end of the input is a no.
+        return False
+
+
+def main():
+    if len(sys.argv) != 5 or any(a.startswith("-") for a in sys.argv[1:]):
+        raise Failed("usage: python3 pay.py WORDS_FILE TO ASSET AMOUNT")
+    if not os.environ.get("P00R_CODE"):
+        raise Failed("put your invite code in P00R_CODE first")
+    words_file, to, asset, amount = sys.argv[1:]
+
+    print("Reading your p00l balance through Tor (minutes the first time)...")
+    for name, held in p00r(words_file, "pool", "balance")["assets"].items():
+        print(f"  {name}: {held['balance']}")
+
+    if not ask(f"Pay {amount} {asset} to {to}?"):
+        raise Failed("you said no: nothing was sent")
+
+    print("Paying. Do not close this window...")
+    try:
+        paid = p00r(words_file, "pool", "send", to, asset, amount)
+        print(f"paid: {paid['send']['tx']}")
+        print(f"{paid['balance']['asset']} left: {paid['balance']['inPool']}")
+    except (Failed, KeyError, KeyboardInterrupt) as why:
+        raise Failed(f"{why}\nRead your balance again before you pay again.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Failed as why:
+        sys.exit(f"pay: {why}")
+    except KeyboardInterrupt:
+        sys.exit("pay: stopped")
+```
+
+## Node: `pay.mjs` {#node}
+
+It uses Node's own modules only.
+
+```
+// One private payment inside a p00l, on the p00rtal private testnet. Test coins only.
+// Usage: node pay.mjs WORDS_FILE TO ASSET AMOUNT   (the invite code in P00R_CODE)
+import { spawnSync } from 'node:child_process';
+import { createInterface } from 'node:readline';
+
+const LIMIT = { balance: 600, send: 900 }; // seconds
+
+// Run p00r and return its JSON. Only p00r opens the words file.
+function p00r(wordsFile, ...args) {
+  const command = ['--json', '--words-file', wordsFile, ...args];
+  const limit = Number(process.env.PAY_LIMIT_S || LIMIT[args[1]]);
+  const done = spawnSync('p00r', command, { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', timeout: limit * 1000 });
+  if (done.error?.code === 'ENOENT') throw new Error('p00r is not on your PATH');
+  if (done.error?.code === 'ETIMEDOUT') {
+    const then = args[1] === 'balance' ? 'Nothing was paid. Try again.' : 'The payment may have been sent.';
+    throw new Error(`p00r gave no answer in ${Math.floor(limit / 60)} minutes and was stopped. ${then}`);
+  }
+  if (done.status !== 0) throw new Error(explain((done.stderr ?? '').trim()));
+  try {
+    return JSON.parse(done.stdout);
+  } catch {
+    throw new Error('p00r gave no clear answer');
+  }
+}
+
+function explain(message) {
+  if (/no SOCKS proxy|no Tor:|Tor: could not start/.test(message)) {
+    return `${message}\nTor does not work here. Start Tor, or try another network.`;
+  }
+  if (message.includes('the pool relayer refused')) {
+    return `${message}\nThe relayer said no. The reason is in the line above.`;
+  }
+  return message;
+}
+
+// The end of the input is a no.
+function ask(question) {
+  return new Promise((resolve) => {
+    const lines = createInterface({ input: process.stdin, output: process.stdout });
+    lines.on('close', () => resolve(false));
+    lines.question(`${question} [y/N] `, (answer) => {
+      resolve(/^y(es)?$/i.test(answer.trim()));
+      lines.close();
+    });
+  });
+}
+
+async function main(args) {
+  if (args.length !== 4 || args.some((a) => a.startsWith('-'))) {
+    throw new Error('usage: node pay.mjs WORDS_FILE TO ASSET AMOUNT');
+  }
+  if (!process.env.P00R_CODE) throw new Error('put your invite code in P00R_CODE first');
+  const [wordsFile, to, asset, amount] = args;
+
+  console.log('Reading your p00l balance through Tor (minutes the first time)...');
+  for (const [name, held] of Object.entries(p00r(wordsFile, 'pool', 'balance').assets)) {
+    console.log(`  ${name}: ${held.balance}`);
+  }
+
+  if (!(await ask(`Pay ${amount} ${asset} to ${to}?`))) throw new Error('you said no: nothing was sent');
+
+  console.log('Paying. Do not close this window...');
+  try {
+    const paid = p00r(wordsFile, 'pool', 'send', to, asset, amount);
+    console.log(`paid: ${paid.send.tx}`);
+    console.log(`${paid.balance.asset} left: ${paid.balance.inPool}`);
+  } catch (why) {
+    throw new Error(`${why.message}\nRead your balance again before you pay again.`);
+  }
+}
+
+main(process.argv.slice(2)).catch((why) => {
+  console.error(`pay: ${why.message}`);
+  process.exitCode = 1;
+});
+```
+
+## When it fails {#failures}
+
+The program stops at the first problem and shows the message of `p00r`. It never tries a payment again by itself.
+
+| What happened | What to do |
+|---|---|
+| The person said no | Nothing was sent. |
+| Tor does not work | If it stops before the question, nothing was sent. See [Tor problems](troubleshooting.html#tor). |
+| `the pool relayer refused the …` | The project's relayer said no. The message has the reason. See [p00l problems](troubleshooting.html#p00l). |
+| `the pool relayer did not answer the …` | The payment may be sent, or not. Read the balance before you pay again. |
+| It says *gave no answer in … minutes and was stopped* | At the balance: nothing was paid; try again. At the payment: it may be sent. Read the balance before you pay again. |
+
+After any failed payment, run this first. If the balance went down, do not pay again:
+
+```sh
+p00r --words-file ~/p00r-words.txt pool balance
+```
+
+## Keep these rules in your app {#rules}
+
+- Give `p00r` the path of the words file. Never open that file, and never ask a visitor for their words.
+- Keep the invite code in `P00R_CODE`. On a command line, other programs could read it.
+- Ask the person before each payment. With `--json`, `p00r pool send` pays at once and asks nothing.
+- Pass the arguments as a list, not as one line for a shell. Refuse a receiver that starts with `-`.
+- Amounts are text, such as `"0.005"`. Do not turn them into floating-point numbers.
+
+## What to change first {#change}
+
+- Replace the question with your own screen.
+- Take the receiver and the amount from your app.
+- Run another command: the [command reference](reference.html) has them all.
+
+# Troubleshooting
+Source: troubleshooting.html
+
+Find your message below. The text in the left column is from the source. The sign … stands for a value that changes.
+
+First checks, in this order:
+
+```sh
+p00r balance --address 0x33fde0e5cca61171d6c84a02f7b9990a51900604
+p00r --words-file ~/p00r-words.txt words restore
+p00r --words-file ~/p00r-words.txt balance
+```
+
+The first command tests Tor and the site, with no keys. The second tests your words, with no network. The third tests both.
+
+## Build {#build}
+
+| Problem | What to do |
+|---|---|
+| `p00r`: command not found | You opened a new terminal. Go to the folder `p00rtal/crates/p00r-cli` and run `export PATH="$PWD/target/release:$PATH"` again. |
+| Cargo does not know edition 2024 | Your Rust is too old. Run `rustup update stable`. |
+| An error in a `-sys` package, or "linker not found" | Install a C compiler and the usual build tools of your system. |
+| A missing crate at a `../` path | You copied one folder. Keep the whole clone. |
+| `wasm-bindgen-cli …; the crate pins …` | Install `wasm-bindgen-cli` 0.2.129 exactly. |
+| The build stops with no clear error | The machine may be out of memory. Try `cargo build --release --locked -j 2`. |
+
+## Tor and the site {#tor}
+
+| Message | What to do |
+|---|---|
+| `no SOCKS proxy at …: start Tor, or pass --proxy; p00r never connects directly` | Nothing answers at the proxy that you gave. Start it. For `p00r`, you can also remove `--proxy` and `P00R_PROXY`, and it uses its own Tor. |
+| `socks5h://host:port only` | Write `socks5h`, with the letter h. |
+| `Tor: could not start …; nothing is sent without it` | Your network may block Tor. Try another network, or open Tor Browser and leave it open: `p00r` finds it on port 9150. |
+| `the site's config names chain …, not the private testnet's …` | You gave another site with `--base` or `P00R_BASE`. Remove it. |
+| `no answer: waited … s for …, then gave up` | The connection stalled. A read can be run again. After a payment or a signed send, read your balance or `p00r bridge status` before you send again. |
+| A request times out | Tor circuits fail sometimes. Run a read command again. For a bridge, run `p00r bridge status` first. If it fails for many minutes, our server may be down: open an issue. |
+
+## Words {#words}
+
+| Message | What to do |
+|---|---|
+| ``lets others read it; run `chmod 600 …` first`` | Run that command. The file must be yours and private. |
+| `not a regular file (a link or a device is refused)` | Use a normal file, not a link. |
+| `Check the spelling and the order against your paper.` | The file must hold 24 words only. Remove the numbers. |
+| `the words are never taken from the command line` | Use `--words-file`. |
+
+## Invite code {#code}
+
+| Message | What to do |
+|---|---|
+| `the pool relayer and the swap desk need your invite code` | Set `P00R_CODE` in this terminal. A new terminal does not have it. |
+| `that is not an invite code (… characters there)` | You pasted something else, for example an address. |
+| `the pool relayer did not accept that code: use the invite code from your invitation` | Check the code. If it is correct, ask 0xoucan by direct message on the forum. Do not post the code. |
+
+## Faucet {#faucet}
+
+The command prints `Not paid:` and one of these:
+
+| code | what the tool says |
+|---|---|
+| `unknown_code` | the faucet does not know this code, or it was used already: each code pays once |
+| `bad_code` | that is not a faucet code: p00r- and 32 characters 0-9 and a-f |
+| `no_slot_for_role` | this code has no place left to redeem |
+| `tree_full` | the invitations this code belongs to are all used |
+| `already_registered` | this code was redeemed already |
+| `run_ended` | the demo's run has ended: the faucet gives no new coins |
+| `rate_limited` | the faucet is taking many requests; try again in a few minutes |
+| `busy` | the faucet is busy; try again in a minute |
+| `cap_reached` `daily_cap_reached` | the faucet has paid what it can for today; try again tomorrow (UTC) |
+| `float_low` | the faucet is low on test coins; the project tops it up by hand, try again later |
+| `bad_address` | the faucet refused your address |
+| `bad_pow` | the faucet did not accept the proof of work; ask again |
+| `stale_ts` | this machine's clock is more than two minutes off; set it and ask again |
+| `not_invited` | the faucet does not know this run's key for your code; ask the project for a new code |
+| `role_not_paid` | your code's role is not paid in this kind of coin |
+| `replayed_request` | the faucet saw this request already; ask again |
+
+If the faucet paid before and you lost the output, run `p00r balance` and `p00r zec balance`. The coins may be there.
+
+## p00l {#p00l}
+
+| Message | What to do |
+|---|---|
+| `note in your p00l wallet: every relayer fee is paid in …, so deposit a little … first` | Run `p00r pool deposit tzZEC 0.02`. |
+| `not started: …max now: …` | One payment uses at most two notes, and needs its fee. Send the amount that the message gives, or less. |
+| `the key of this short p00l address is not published in the key registry: ask the recipient for a payment link` | The receiver runs `p00r pool register`, or sends you the full address. |
+| `the pool relayer refused the …` with `rate_limited` | The code used its relays for the day. Wait until the limit resets, or use the code and wallet of another person in your team. |
+| `: not started` after `this site's p00l takes … proofs` | Your build is for another version of the p00l. Update the repository and build again. |
+| `was sent but reverted on chain (…)` | Nothing moved in the p00l. Run `p00r pool balance`, then try again. |
+
+## Swap desk {#swap}
+
+If you paid and the answer did not arrive, do not swap again at once. Wait a few minutes and read `p00r pool balance`.
+
+### Swap desk: prices and limits {#swap-price}
+
+The message starts with `the swap desk said no: …` These reasons are about the price, the amount or the day's limits:
+
+| code | what the tool says |
+|---|---|
+| `stale_price` | A price feed is older than its limit: the desk does not quote on an old price. Try again in a few minutes. |
+| `no_price` | A price feed did not answer: no quote without a price. Try again in a minute. |
+| `bad_price` | A price feed answered something impossible: no quote. Try again later, or tell the project. |
+| `sources_disagree` | The desk's two price sources disagree by more than its spread: no quote. Try again in a few minutes. |
+| `too_small` | Under 1 USD of value: a swap that small would be eaten by fees. Swap a larger amount. |
+| `too_large` | Over 1,000 USD of value in one swap. Swap less, or in several swaps. |
+| `day_limit` | Over 2,000 USD of value today for your code. Swap less, or again tomorrow (UTC). |
+| `swaps_limit` | Ten swaps today for your code already. Swap again tomorrow (UTC). |
+| `quote_rate` | One quote every 5 seconds, 200 a day: wait a few seconds and try again. |
+| `visitor_out_limit` | Over what the desk pays your code of that asset in a day. Ask for less of it, another asset, or again tomorrow (UTC). |
+| `desk_out_limit` | The desk has paid out its day's share of that asset. Pick another asset, or again tomorrow (UTC). |
+| `house_short` | The house cannot pay that much of the asset right now. Ask for less, or another asset. |
+
+### Swap desk: other reasons {#swap-other}
+
+These also come after `the swap desk said no:`.
+
+| code | what the tool says |
+|---|---|
+| `not_accepted` | The desk does not take that pair right now. Pick another pair. |
+| `bad_pay_to` | The desk could not read your p00l address (it takes the full address, version 4). |
+| `chain_unavailable` | The desk could not read the chain just now. Try again in a minute. |
+| `desk_down` | The house's swap desk does not answer right now. Try again in a minute; deposit, send and withdraw work without it. |
+| `rate_limited` | Too many requests from this code just now: wait a minute and try again. |
+| `bad_code` | The swap desk did not accept that code: use the invite code from your invitation. |
+
+## Bridge {#bridge}
+
+| Message | What to do |
+|---|---|
+| `on the test network the house LP pays an exit in one fill of … to … test zZEC: choose an amount in that range` | Use 0.00025 to 0.01. |
+| `you hold … test zZEC, less than …: get test coins first` | Redeem your code, or use a smaller amount. Coins in the p00l do not count: withdraw them first. |
+| `has no single spendable note of …` | One note must cover the amount and the fee. Use a smaller amount. A new note also needs some blocks before you can spend it. |
+| `a bridge back of these words is not finished …` | Run `p00r bridge status --wait`. Do not start a new one. |
+| `no LP opened an entry order with room for …` | Nothing was signed. Try a smaller amount, or later. |
+| `the order was not returned 30 minutes after its expiry …` | Run `p00r orders` and open an issue. |
+
+## Names {#names}
+
+`changed owner and has no payment address yet; nothing sent` means that the name was transferred. Its new owner must run `p00r name set alice.p00r p00l mine`.
+
+### Names: refused because of the record {#names-record}
+
+The command prints `not claimed:` or `not done:`, and one of these:
+
+| code | what the tool says |
+|---|---|
+| `nonce_used` | That intent's nonce is spent: the record moved on. Read the name again and press again. |
+| `nonce_gap` | The registry takes exactly the record's next nonce, and another intent for this name is ahead of this one. Read the name again, wait for the other to land, and press again. |
+| `wrong_generation` | Signed under an earlier claim of this label (its generation moved on): the name was released or claimed again. Read it again. |
+| `not_active` | The name is not active (never claimed, expired, or released; a renewal has 30 days of grace). |
+| `not_owner` | Your name key is not this name's owner. |
+| `taken` | Someone holds this name. |
+| `reserved` | This label is reserved by the registry. |
+| `reserved_for_ens` | During the sunrise this label is held for the holder of the same .eth name: they claim it with the sunrise. |
+| `not_sunrise` | The sunrise is over: claim the name the usual way. |
+| `not_ens_owner` | The signature is not from the holder of the .eth name (as the registry's ENS source reads it). |
+| `outside_window` | A deadline is too near or too far: sign again (the holder's signature too, for a sunrise). |
+
+### Names: refused for another reason {#names-other}
+
+These also come after `not claimed:` or `not done:`.
+
+| code | what the tool says |
+|---|---|
+| `no_code` | A claim needs your invite code. |
+| `invite_used` | This invite code already claimed a name: one name per invite code. |
+| `label_locked` | The gate vouched this label for another code in the last 24 hours. Try again later or pick another label. |
+| `label_not_vouched` | The gate does not vouch for this label (too short, or not a plain label). Pick another. |
+| `label_lookalike` | This label reads like a name someone holds (a digit for a letter, rn for m, vv for w): pick another. |
+| `key_not_published` | Your p00l key is not published in the key registry yet: a name points at a published short p00l address. Publish it first, then claim. |
+| `not_our_gate` | This executor is not the registry's gate: claims go through another house. |
+| `bad_signature` | The executor could not check the signature. Start again (reload the page, or run the command again). |
+| `bad_label` | The registry's filter refuses this label. |
+| `bad_message` | The executor could not read the intent. Start again (reload the page, or run the command again). |
+| `bad_code` | The executor did not accept that code: use the invite code from your invitation. |
+| `unsupported_kind` | This house does not take names yet. |
+| `chain_unavailable` | The executor could not read the chain just now. Press again in a minute. |
+| `rate_limited` | Too many requests just now: wait a minute and press again. |
+
+## Browser {#browser}
+
+| Problem | What to do |
+|---|---|
+| A CORS error for an `.onion` address | This cannot work from your own page. See [what works in a browser](browser.html#limits). |
+| The browser refuses to compile WebAssembly | Add `'wasm-unsafe-eval'` to `script-src` in your Content Security Policy. |
+| The module does not load from a file | Serve the folder: `python3 -m http.server`. |
+| The RPC refuses `eth_getLogs` | Give a smaller block range as the seventh argument of `resolveName`, for example 1000. |
+| The web app shows only a line about script | Tor Browser is at the "Safest" level. Use "Standard". |
+
+## Ask for help {#help}
+
+Open an issue on [GitHub](https://github.com/p00rtal/p00rtal/issues). Give the command, the full message, your system and your commit (`git rev-parse --short HEAD`). Issues are public: never put your words, your code or a key in one.
+
+# More pages
+Source: more.html
+
+You do not need these pages to start. Open one when you need it.
+
+## Plan your project {#plan}
+
+- [Ideas, rules and mistakes](ideas.html): the long list, and the full rules of the challenge.
+- [What you can build on](build-on.html): every action, and what does not exist yet.
+- [Get access](access.html): invite codes, the onion address, and Tor.
+- [Safety and status](safety.html): what is private, what is not, and what is not finished.
+
+## Write the code {#write}
+
+- [Starter app in Rust](starter.html): one private payment, without the `p00r` command.
+- [Rust SDK](rust.html): every action as a library call.
+- [Browser and WASM](browser.html): names, keys and signatures in a web page.
+- [Command reference](reference.html): every command and option.
+- [Networks and addresses](networks.html): chains, contracts, assets and limits.
+
+# Ideas, rules and mistakes
+Source: ideas.html
+
+Choose something small that finishes one real action.
+
+## Payments {#ideas-payments}
+
+- **Private tip jar.** Show a p00l payment link. Bob pays it, and your program watches `p00r --json pool balance`.
+- **Split the bill.** Alice, bob and charlie each pay their part inside a p00l.
+- **Payout list.** Pay a short list, with one question before each payment. One code allows about 24 relayed actions a day.
+- **Small payment window.** A desktop program over the starter app: one receiver, one amount, one button.
+
+## Names {#ideas-names}
+
+- **"Send to a name" in a wallet.** Resolve `alice.p00r`, show the private target first, and warn before a public one. No code is needed. Start with [the browser example](browser.html#resolve).
+- **Name card.** A page that shows where a name can be paid, and which of those payments are public.
+- **Expiry reminder.** Read `p00r --json name show alice.p00r` and warn the owner in time.
+
+## Agents {#ideas-agents}
+
+- **An agent that asks first.** It prepares a payment with the command line and `--json`. A person accepts or refuses it.
+- **An agent with a budget.** Your program holds a limit for each payment and each day. The agent cannot change it and never sees the 24 words.
+- **Quote watcher.** Ask for `p00r --json swap quote tzZEC pUSD 0.005` sometimes, not all the time. The desk allows 200 quotes a day.
+
+## Tools for other builders {#ideas-tools}
+
+- **A local companion for web pages.** A program on the user's machine that holds the keys and talks to the onion. It accepts one page only and asks before each signature.
+- **A Python or Go wrapper** around `p00r --json`, with typed answers and errors.
+- **A bridge monitor.** Follow `p00r --json orders` and say what comes next.
+- **An explorer view.** Decode the escrow's logs with `sdk.decodeLog`. Show orders, not people.
+
+## Guides in Russian, Kazakh or Spanish {#ideas-guides}
+
+- Translate the quick start, and do each step yourself while you write.
+- Explain with one picture what is public and what is hidden.
+- Make a short video of one private payment.
+
+For the [challenge](ideas.html#rules), add one real action to your guide.
+
+## The challenge: full rules {#rules}
+
+For Zcash Build Weekend Kazakhstan, 19-20 December 2026.
+
+| Prize | For |
+|---|---|
+| US$100 | Best p00rtal integration |
+| US$50, shared | Other projects that qualify |
+
+A project qualifies when it meets all of these points:
+
+1. **One real action.** It completes at least one p00rtal action on the private testnet, through the SDK, the command line or the web package. Examples: a bridge, a p00l payment, a swap, or a name that you claim or resolve.
+2. **It never asks a visitor for their 24 words.**
+3. **It handles failure and refusal.** Tor does not answer, the relayer refuses, the user says no: the program says what happened and what to do.
+4. **Public code.**
+5. **A README** that names the exact p00rtal commit you used, and how to run your project.
+6. **A public demo video** on X or YouTube, with the link in your README. Record it early, because a relay limit or a slow Tor circuit can stop a live demo.
+7. **The event's own rules.** Read them first.
+
+A mock is fine while you build. In the video, say which parts are mocks. Keep the transaction ids of your test run, so that others can check them on Base Sepolia. An id links your demo to your test address.
+
+## The challenge: how we choose {#judging}
+
+We look at whether it works, how well it uses p00rtal, how useful it is and how clear the README is. We run submitted code only on a separate machine with no keys on it, so your project must build there from a clean clone. We can decide not to award a prize if no project qualifies.
+
+## Mistakes to avoid {#mistakes}
+
+- **Words, invite codes or keys in git, logs, screenshots or a chat.** This includes a chat with an AI assistant. Add the words file to nothing. Make new words for each demo.
+- **Sending official testnet ZEC (TAZ) to p00rtal.** It is another chain. The coins do not arrive. [More.](networks.html#zcash)
+- **Going around Tor.** Do not change the transport to a direct connection or `socks5://`. It shows your IP address and your name lookups to others.
+- **Treating test prices as real.** The desk's price is for test coins without value. Do not use it as market data.
+- **One code for a whole team.** Its limits are for one person.
+- **Starting a bridge again after an error.** Run `p00r bridge status` first.
+- **Real money or mainnet addresses.** Never.
+
+# What you can build on
+Source: build-on.html
+
+This is the full list of actions, with the command or the function for each one.
+
+## Every action {#build-on}
+
+A p00l is a shielded pool on Base Sepolia: inside it, nobody sees who pays, or how much. "Code" means that you need an [invite code](access.html#code).
+
+| You want to | Use | Code |
+|---|---|---|
+| Find where a name is paid | `p00r name resolve alice.p00r`; JS: `resolveName`, `sdk.namesPayTo` | no |
+| Make keys | `p00r words new --show`; JS: `sdk.seedWords` | no |
+| Get test coins | `p00r faucet claim -` | yes |
+| Test zZEC to shielded test ZEC | `p00r bridge out 0.005`; Rust: `bridge::exit` | no |
+| Shielded test ZEC to test zZEC | `p00r bridge back`; Rust: `bridge::back` | no |
+| Put assets in a p00l | `p00r pool deposit tzZEC 0.02`; Rust: `Wallet::deposit` | yes |
+| Pay in private | `p00r pool send P00L_ADDRESS pUSD 1`; Rust: `Wallet::transact` | yes |
+| Swap | `p00r swap tzZEC pUSD 0.005`; Rust: `desk::swap` | yes |
+| Claim a name | `p00r name claim alice`; Rust: `name::claim_body` | yes |
+| Pay a name | `p00r pay bob.p00r pUSD 5` | yes |
+
+## What does not exist {#missing}
+
+- **No ready-made binary.** You build the command line from source.
+- **No package on crates.io or npm.** You use the repository.
+- **No public web API.** The services are on a Tor onion and send no CORS headers, so a web page on your own domain cannot call them. [What works in a browser.](browser.html#limits)
+- **No support for Zcash's official testnet (TAZ) yet.** It is planned. Today we use our own Zcash test chain. [Why this matters.](networks.html#zcash)
+- **No Python or Go SDK, and no mobile SDK package.** Call the command line with `--json`.
+- **No test server or sandbox to run alone.** There is one shared private testnet.
+- **No notifications.** Your program asks again to see new payments.
+- **No finished transfer between Base and Arbitrum.** It is in testing, and one journey from Base takes more than 5 days.
+
+# Get access
+Source: access.html
+
+You need three things: an invite code, the onion address, and Tor. The command line has Tor built in.
+
+## Invite codes {#code}
+
+Ask for a code in [the private testnet's forum thread](https://forum.zcashcommunity.com/t/p00rtal-a-bridge-to-shielded-zec-post-quantum-first-20-invite-codes-for-the-private-testnet/60047). When the posted codes are used up, ask there and I send new ones by direct message, a few at a time. Ask early: a person answers, not a program.
+
+A code is `p00r-` and 32 characters (0-9 and a-f). It can also come inside a link. The tools accept both forms.
+
+| What one code opens | Limit |
+|---|---|
+| The faucet | once |
+| A p00rname | one name |
+| The p00l relayer | about 24 relayed actions a day |
+| The swap desk | 10 swaps and 2,000 USD of test value a day (UTC) |
+
+After the faucet pays, keep the code. The same code opens the relayer, the desk and the name.
+
+The faucet gives 0.1 test zZEC, test ETH for gas, the test assets pUSD, pBTC and pETH, and 0.1 shielded test ZEC.
+
+**Teams:** the limits are per code. A demo that many people press can use 24 relayed actions fast. One send can use more than one relay, because it may first make a small note for the fee. Plan one code per person.
+
+## The onion address {#onion}
+
+```text
+http://45ljqkgcrffiv6pfmdnba56kzhjci4p5qwf2ipgmu3r7rb2srjb4s7id.onion
+```
+
+The web app is at `/app/` on that address. The command line and the Rust SDK have the address built in, so you do not type it.
+
+## Tor {#tor}
+
+**For the web app,** install [Tor Browser](https://www.torproject.org/download/) and open the onion address with `/app/` after it. Use the "Standard" security level. "Safest" turns scripts off, and the app needs them.
+
+**For the command line,** install nothing. `p00r` chooses a route in this order:
+
+1. `--proxy socks5h://HOST:PORT`, or the variable `P00R_PROXY`;
+2. a Tor that already runs on your machine, on port 9050 (the Tor service) or 9150 (Tor Browser, while it is open);
+3. its own Tor. The first run takes longer, because it downloads Tor's directory.
+
+If Tor cannot start, `p00r` sends nothing. It never connects directly.
+
+**For the Rust SDK demo,** run a Tor service yourself. The demo does not start one.
+
+## What never to share {#never}
+
+- Your 24 words, or the file that holds them. They are the keys.
+- Your invite code, in a public post, a repository or a screenshot.
+
+Nobody from the project asks for your words.
+
+# Safety and status
+Source: safety.html
+
+p00rtal is research software on a private testnet. Use test coins only.
+
+## Status {#status}
+
+- **Unaudited.** The reviews so far are AI pre-audits. The one of 9 December 2026 found 0 Critical, 1 High, 5 Medium and 6 Low issues. The High and two Mediums are fixed. The others are still planned work. No professional has audited the code.
+- **Used on the private testnet:** the bridge both ways, p00l deposits, payments and withdrawals, swaps, and p00rnames. Project runs of these are recorded in the repository.
+- **In testing:** transfers between Base and Arbitrum.
+- **Planned:** Zcash's official testnet, at the public testnet stage.
+- **Not on mainnet.** Do not send real ETH, ZEC or tokens to any address in these pages.
+
+## What you trust today {#trust}
+
+- **The project runs all the workers.** They can stop.
+- **The swap desk is the project.** You pay first, then it pays you.
+- **The bridge's proof check on this testnet uses test attesters** that the project runs.
+- **The site gives you the config.** Compare its addresses with [this list](networks.html#contracts) if you have a doubt.
+
+## Post-quantum parts, exactly {#pq}
+
+| Part | Today |
+|---|---|
+| p00l spend proofs | Hash-based STARKs. 62 bits of soundness proven, about 101.5 estimated, pending a cryptographer's check. |
+| p00l note encryption | X25519 together with ML-KEM-768 |
+| Orders sealed to the executor | X25519 together with ML-KEM-768 |
+| Signatures of accounts, orders and names | Not post-quantum: secp256k1 |
+| The bridge's payment proof | Not post-quantum |
+| Tor | Not post-quantum |
+| Zcash's own cryptography | Not post-quantum |
+
+Please copy these words exactly when you describe p00rtal. Do not say that the whole system is post-quantum.
+
+## What is private and what is not {#privacy}
+
+- **Hidden inside a p00l:** the amount, the sender and the receiver of a payment.
+- **Public:** p00l deposits and withdrawals, with the amount and the 0x address.
+- **Public:** the Base side of the bridge: the order, its amount and your 0x address. The Zcash side is shielded.
+- The swap desk knows the pair, the amount and the p00l address that it pays.
+- Tor hides your IP address from us. It does not hide what you do on a public chain.
+- This test network has few users, so do not treat this stage as real privacy.
+- A deposit and a withdrawal of the same amount, close in time, are easy to link.
+- The relayer and the desk see your invite code with each request. They can link your requests to each other.
+- A name is public. If you set `evm` or `zcash-transparent`, payments to them are public too.
+- An RPC sees which addresses and names you ask for.
+
+## If you build an app for other people {#app}
+
+- Say on the first screen: private testnet, test coins only, unaudited.
+- Keep the words on the user's device. Never log them, and never send them anywhere.
+- Do not put invite codes in your repository or your client code.
+- Show the amount, the asset and the receiver before each signature.
+- Say when a payment is public.
+- Load no analytics on a page that shows addresses or names.
+
+## Report a security problem {#report}
+
+1. **Tell me in private first.** Send a direct message to 0xoucan on the Zcash forum. Say what can go wrong and how to repeat it. Use test coins and your own accounts only.
+2. **Give time for a fix** before you publish anything. We agree on a date together.
+3. **Then send a pull request** if you have a fix. Each one is reviewed before it is merged.
+
+A pull request or an issue is public. Do not open one for a security problem until we agree on it. For any other bug or improvement, open it directly at [github.com/p00rtal/p00rtal](https://github.com/p00rtal/p00rtal).
+
+# Starter app in Rust
+Source: starter.html
+
+This is a small complete program for one private payment. It checks the chain, asks the user, and explains each failure. Do you want to compile nothing? Use the [Python or Node starter](app.html). This one needs a Tor that already runs: the Tor service, or Tor Browser left open.
+
+It compiles from p00rtal commit `8ed5de5`.
+
+## Build and run it {#steps}
+
+First do the [quick start](index.html#quick-start): you need its words file and test coins. You also need a clone of the repository, Rust and a C compiler.
+
+**1. Put it in the clone.** The folder must be `tools/p00l-pay`, because the paths need it. The lockfile of the SDK demo keeps the dependency versions. Here the clone is in your home folder.
+
+```sh
+cd ~/p00rtal
+mkdir -p tools/p00l-pay/src
+cp tools/sdk-demo/Cargo.lock tools/p00l-pay/
+cd tools/p00l-pay
+```
+
+**2. Save the two files** below. Then build (network: crates.io):
+
+```sh
+cargo build --release
+```
+
+**3. Put tzZEC in the p00l, then pay** (network: Tor). The first line waits for your invite code and does not show it. A p00l is a shielded pool. The project's relayer sends your payment to the chain, and takes a small fee in tzZEC, which is test zZEC. For a first test, pay your own full p00l address from `words restore`.
+
+```sh
+read -rs P00R_CODE && export P00R_CODE
+p00r --words-file ~/p00r-words.txt pool deposit tzZEC 0.02
+./target/release/p00l-pay ~/p00r-words.txt P00L_ADDRESS tzZEC 0.005
+```
+
+*It worked if* you see `paid:` and a transaction id.
+
+## `Cargo.toml` {#starter-cargo}
+
+Save this as `tools/p00l-pay/Cargo.toml`.
+
+```
+[package]
+name = "p00l-pay"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Keep this folder at tools/p00l-pay in a clone of github.com/p00rtal/p00rtal: the paths need it.
+[workspace]
+
+[dependencies]
+p00r-sdk = { path = "../../crates/p00r-sdk", features = ["net"] }
+p00r-cli = { path = "../../crates/p00r-cli", default-features = false }
+serde_json = { version = "=1.0.154", default-features = false, features = ["std"] }
+
+# The proofs are very slow without this in a debug build.
+[profile.dev.package."*"]
+opt-level = 3
+```
+
+## `src/main.rs` {#starter-main}
+
+Save this as `tools/p00l-pay/src/main.rs`. The flow is the same as `pool_send` in `tools/sdk-demo`.
+
+```
+//! One private payment inside a p00l, on the p00rtal private testnet. Test coins only.
+//! Usage: p00l-pay WORDS_FILE TO ASSET AMOUNT   (the invite code in P00R_CODE)
+
+use p00r_cli::pool::{Kind, Recipient, Wallet, parse_amount};
+use p00r_cli::secret::read_words_file;
+use p00r_cli::{cache, code, words};
+use p00r_sdk::net::site::{Config, PRIVATE_TESTNET_CHAIN, Rpc};
+use p00r_sdk::net::transport::{DEFAULT_BASE, SocksHttp, choose_proxy, local_socks_answers};
+use serde_json::json;
+use std::path::Path;
+use std::process::ExitCode;
+
+fn say(line: &str) {
+    eprintln!("  {line}");
+}
+
+fn ask(question: &str) -> bool {
+    eprint!("{question} [y/N] ");
+    let mut answer = String::new();
+    std::io::stdin().read_line(&mut answer).is_ok() && matches!(answer.trim(), "y" | "yes")
+}
+
+fn run() -> Result<(), String> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let [file, to, symbol, amount] = args.as_slice() else {
+        return Err("usage: p00l-pay WORDS_FILE TO ASSET AMOUNT".into());
+    };
+    let invite = code::invite_code(&std::env::var("P00R_CODE").unwrap_or_default())?;
+    let typed = read_words_file(Path::new(file))?;
+    let secret = words::check(&words::normalize(typed.expose()))?;
+
+    // Tor only: P00R_PROXY, or a Tor that already runs on this machine.
+    let env = std::env::var("P00R_PROXY").ok();
+    let proxy = choose_proxy(None, env.as_deref(), local_socks_answers).url().ok_or("no Tor on port 9050 or 9150: start Tor first")?;
+    let site = SocksHttp::new(DEFAULT_BASE, &proxy)?;
+    let cfg = Config::fetch(&site)?;
+    let chain = Rpc::new(&site).chain_id()?;
+    if cfg.chain_id != PRIVATE_TESTNET_CHAIN || chain != PRIVATE_TESTNET_CHAIN {
+        return Err(format!("refused: chain {chain} is not the private testnet"));
+    }
+
+    // The keys stay in this process. The seed is wiped once the wallet has its keys.
+    let signer = words::evm_signer(&secret)?;
+    let mut seed = words::seed_bytes(&secret)?;
+    let dir = cache::default_dir();
+    let opened = Wallet::open_cached(&site, &cfg, &seed, signer, Some(invite), &say, dir.as_deref());
+    seed.fill(0);
+    let mut wallet = opened?;
+
+    let asset = wallet.p.asset(symbol)?.clone();
+    let units = parse_amount(amount, asset.decimals)?;
+    let (full, short) = match wallet.recipient(to)? {
+        Recipient::P00l { to, short, .. } => (to, short),
+        Recipient::Public { why, .. } => return Err(format!("not sent: {why}")),
+    };
+    wallet.can_spend(&asset, units, Kind::Transfer)?;
+    if !ask(&format!("Pay {amount} {} to {short}?", asset.symbol)) {
+        return Err("refused by the user: nothing was sent".into());
+    }
+    let done = wallet.transact(&asset, units, &json!({ "to": full }), Kind::Transfer)?;
+    println!("paid: {}", done.tx);
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(why) => {
+            eprintln!("p00l-pay: {why}");
+            ExitCode::FAILURE
+        }
+    }
+}
+```
+
+## What to change first {#change}
+
+- Replace `ask` with your own screen. Keep the question.
+- Take the receiver and the amount from your app.
+- Pay a name in place of an address: see [Pay a name](rust.html#pay).
+
+# Rust SDK
+Source: rust.html
+
+The command line is a thin layer over Rust libraries. Your program can call the same libraries.
+
+## The crates {#crates}
+
+| Crate | What it has |
+|---|---|
+| `p00r-sdk` | Typed data, signing, encoding, names. Pure: no network. With the feature `net`: the Tor transport, the site's config and its RPC. With `tor`: a built-in Tor. |
+| `p00r-sdk-wasm` | Keys from the 24 words, in the module `seed`. The same crate builds the browser package. |
+| `p00r-cli` | The flows: `pool`, `desk`, `name`, `keyreg`, `bridge`, `escrow`, `zec` and `mc`. The name says "cli", but it is also a library. |
+
+**None of them is on crates.io.** Each has version 0.0.1 and `publish = false`. The interfaces can change without notice, so pin a commit.
+
+## Start from the demo {#demo}
+
+The quickest start is `tools/sdk-demo` in the repository. It is one program with every flow, written as an outside integrator would write it. It needs a Tor service on port 9050. It does not start its own.
+
+```sh
+git clone https://github.com/p00rtal/p00rtal
+cd p00rtal/tools/sdk-demo
+cargo build --release --locked
+./target/release/p00r-sdk-demo --help
+./target/release/p00r-sdk-demo name-show alice.p00r
+./target/release/p00r-sdk-demo --words-file ~/p00r-words.txt zb-out 0.001
+./target/release/p00r-sdk-demo --words-file ~/p00r-words.txt --yes zb-out 0.001
+```
+
+Without `--yes`, a step stops before it signs. The p00l and swap steps read the invite code from `P00R_CODE`. Make the words file as in [Make test keys](cli.html#keys).
+
+Then change its `src/lib.rs`, or copy the folder to `tools/my-app` in the same clone. The paths to the crates stay correct there.
+
+## Dependencies for your own project {#manifest}
+
+This is the demo's manifest. Inside the clone, use these paths:
+
+```
+[package]
+name = "p00r-sdk-demo"
+version = "0.0.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "p00r-sdk-demo (private testnet; unaudited): an integrator's program on the Rust SDK. Every flow of the proof of concept, one subcommand per step (the bridge to shielded ZEC both ways, the p00l, the swap desk, p00rnames, a send between EVM chains), called as library functions with no `p00r` command in between, each step timed. Test coins have no value."
+publish = false
+
+# Standalone, like the crates under crates/. Its lockfile is p00r-cli's: no new third-party crate.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "p00r-sdk-demo"
+path = "src/main.rs"
+
+[dependencies]
+# The core (signing, encoding, decoding; pure) and, with `net`, the transport: SOCKS5h only, or
+# this machine's loopback for local testing, the site's config and its chain relay.
+p00r-sdk = { path = "../../crates/p00r-sdk", features = ["net"] }
+# The words' keys (BIP-39, the EVM keys at m/44'/60'/0'/0/i), as the web app derives them.
+p00r-sdk-wasm = { path = "../../crates/p00r-sdk-wasm" }
+# The flows' client layer (the p00l wallet and its STARK proofs, the Zcash light wallet, the
+# bridge, the swap desk, p00rnames, the multichain journey): the library the `p00r` binary is a
+# shell over. Used as a library only; no `p00r` command runs. Without p00r-cli's default `tor`
+# feature (the embedded Tor is the binary's): this program passes a SOCKS5h proxy.
+p00r-cli = { path = "../../crates/p00r-cli", default-features = false }
+serde_json = { version = "=1.0.154", default-features = false, features = ["std"] }
+# Wipes the copy of an mc-send key read from --key-env (the version p00r-cli locks).
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+
+[profile.dev.package."*"]
+opt-level = 3
+```
+
+Outside the clone, Cargo can take the crates from git. **We have not tested this route.** Cargo also downloads the repository's submodules. Copy the demo's `Cargo.lock` to keep the same versions.
+
+```toml
+[dependencies]
+p00r-sdk = { git = "https://github.com/p00rtal/p00rtal", features = ["net"] }
+p00r-sdk-wasm = { git = "https://github.com/p00rtal/p00rtal" }
+p00r-cli = { git = "https://github.com/p00rtal/p00rtal", default-features = false }
+```
+
+## Read the chain through Tor {#read}
+
+This program needs no keys and no code. It prints the balances of one address. We checked its names against the source, but we did not compile this example.
+
+```rust
+use p00r_sdk::net::site::{Config, Rpc, balances, fmt_units};
+use p00r_sdk::net::transport::{DEFAULT_BASE, DEFAULT_PROXY, SocksHttp};
+
+fn main() -> Result<(), String> {
+    let who = std::env::args().nth(1).ok_or("give a 0x address")?;
+    let site = SocksHttp::new(DEFAULT_BASE, DEFAULT_PROXY)?;
+    let cfg = Config::fetch(&site)?;
+    let rpc = Rpc::new(&site);
+    for b in balances(&rpc, &cfg, &who)? {
+        println!("{} {}", b.symbol, fmt_units(b.value, b.decimals));
+    }
+    Ok(())
+}
+```
+
+`SocksHttp` accepts only `socks5h://`, so the proxy resolves the onion name. It refuses to start when no proxy answers.
+
+To run without an installed Tor, turn on the feature `tor`. Call `p00r_sdk::net::tor::EmbeddedTor::start` and give its `proxy_url()` to `SocksHttp::new`. Keep the `EmbeddedTor` value alive while you use it.
+
+## The flows as library calls {#flows}
+
+The next functions are copied from `tools/sdk-demo/src/lib.rs`. `Session`, `amount`, `zec_amount`, `open_bridge` and `in_pool` are the demo's own helpers in the same file.
+
+### Open the p00l wallet {#open}
+
+```rust
+fn open_wallet(s: &Session) -> Result<Wallet<'_>, String> {
+    let (t, cfg) = s.site()?;
+    let code = invite("P00R_CODE")?;
+    let signer = words::evm_signer(s.words()?)?;
+    let mut seed = words::seed_bytes(s.words()?)?;
+    let dir = s.cache_dir();
+    let w = Wallet::open_cached(t, cfg, &seed, signer, Some(code), &say, dir.as_deref());
+    seed.fill(0);
+    w
+}
+```
+
+### A private payment {#send}
+
+```rust
+fn pool_send(s: &Session, to: &str, sym: &str, v: &str) -> Result<String, String> {
+    let mut w = open_wallet(s)?;
+    let x = w.p.asset(sym)?.clone();
+    let v = amount(v, x.decimals)?;
+    let (full, short) = match w.recipient(to)? {
+        Recipient::P00l { to, short, .. } => (to, short),
+        Recipient::Public { why, .. } => return Err(format!("not sent: {why}")),
+    };
+    w.can_spend(&x, v, Kind::Transfer)?;
+    if !s.confirm(&format!("send {} {} inside the p00l to {}", fmt_units(v, x.decimals), x.symbol, escrow::short(&short))) {
+        return Err("not signed".into());
+    }
+    let d = w.transact(&x, v, &json!({"to": full}), Kind::Transfer)?;
+    w.folded()?;
+    let fa = w.p.fee().clone();
+    Ok(format!("sent {} {} to {} (fees {} {}, proof {:.1} s): {}; {}", fmt_units(v, x.decimals), x.symbol, escrow::short(&short), fmt_units(d.fees, fa.decimals), fa.symbol, d.prove_ms as f64 / 1000.0, d.tx, in_pool(&w, &x)))
+}
+```
+
+### A swap {#swap}
+
+```rust
+fn swap(s: &Session, from: &str, to: &str, v: &str) -> Result<String, String> {
+    let (t, _) = s.site()?;
+    let mut w = open_wallet(s)?;
+    let (x, y) = (w.p.asset(from)?.clone(), w.p.asset(to)?.clone());
+    let v = amount(v, x.decimals)?;
+    let confirm = |q: &desk::Quote, left: Option<u64>| s.confirm(&format!("{}. Swap at this price?", desk::describe(q, left).replace('\n', "; ")));
+    let now = || Rpc::new(t).now();
+    let o = desk::swap(&mut w, t, &invite("P00R_CODE")?, &x, &y, v, &confirm, &now, &say, &desk::SETTLE_WAITS)?;
+    let got = w.p.asset(o.settle["asset"].as_str().unwrap_or("")).cloned().unwrap_or(y);
+    let amt: u128 = o.settle["amount"].as_str().and_then(|z| z.parse().ok()).unwrap_or(0);
+    let late = if o.settle["late"] == json!(true) { " (late: paid back in the asset sent)" } else { "" };
+    Ok(format!("swapped {} {} for {} {}{late}; paid {}, payout {}", fmt_units(v, x.decimals), x.symbol, fmt_units(amt, got.decimals), got.symbol, o.paid.tx, o.settle["tx"].as_str().unwrap_or("")))
+}
+```
+
+### A bridge out {#bridge}
+
+```rust
+fn zb_out(s: &Session, v: &str) -> Result<String, String> {
+    let v = zec_amount(v)?;
+    let (cx, mut zw) = open_bridge(s)?;
+    let o = bridge::exit(&cx, &mut zw, v, &|l: &str| s.confirm(&format!("{l}. Sign?")), s.o.max_wait.unwrap_or(3600))?;
+    let times = o.times.iter().map(|(k, t)| format!("{k} {t:.0} s")).collect::<Vec<_>>().join(", ");
+    if o.arrived == 0 {
+        return Err(format!("exit order {} open ({}), no shielded test ZEC arrived within the wait; {times}", o.order_id, o.open_tx));
+    }
+    if o.arrived < o.amount {
+        return Err(format!("exit order {} open ({}), {} of {} shielded test ZEC arrived at its receivers within the wait; {times}", o.order_id, o.open_tx, escrow::zz(o.arrived), escrow::zz(o.amount)));
+    }
+    Ok(format!("{} test zZEC out, {} shielded test ZEC arrived; order {} open tx {}; {times}", escrow::zz(v), escrow::zz(o.arrived), o.order_id, o.open_tx))
+}
+```
+
+### Pay a name {#pay}
+
+```rust
+fn name_pay(s: &Session, n: &str, sym: &str, v: &str) -> Result<String, String> {
+    let (t, cfg) = s.site()?;
+    let nc = name::NamesCfg::parse(cfg)?;
+    let label = name::label_of(n, &nc.endings)?;
+    let mut w = open_wallet(s)?;
+    let x = w.p.asset(sym)?.clone();
+    let v = amount(v, x.decimals)?;
+    let lh = p00r_sdk::names::labelhash(&label).map_err(|e| format!("{e:?}"))?;
+    let rpc = Rpc::new(t);
+    let (rec, live) = name::record(&rpc, nc.registry, lh)?;
+    // 2026-12-09: values set before the name's latest transfer are the previous owner's: not paid.
+    let void = live && rec.owner != p00r_sdk::Address::ZERO && name::records_void(&rpc, &nc, lh, &rec)?.2;
+    // The resolver's answer, when the site runs one, is checked against the chain's record
+    // (p00r_sdk::resolve); without one the record alone pays.
+    let answer = name::resolve(t, &name::pay_body(&label)).ok();
+    let h = name::check_pay(answer.as_ref(), &label, &rec, live, void)?;
+    let (full, short) = match w.recipient_by_hash(&h.to_string())? {
+        Recipient::P00l { to, short, .. } => (to, short),
+        Recipient::Public { why, .. } => return Err(why),
+    };
+    w.can_spend(&x, v, Kind::Transfer)?;
+    if !s.confirm(&format!("pay {} {} to {label} ({}) inside the p00l", fmt_units(v, x.decimals), x.symbol, escrow::short(&short))) {
+        return Err("not signed".into());
+    }
+    let d = w.transact(&x, v, &json!({"to": full}), Kind::Transfer)?;
+    w.folded()?;
+    Ok(format!("paid {} {} to {label} (proof {:.1} s): {}; {}", fmt_units(v, x.decimals), x.symbol, d.prove_ms as f64 / 1000.0, d.tx, in_pool(&w, &x)))
+}
+```
+
+## Rules that keep users safe {#rules}
+
+- Check the chain first. The demo's `check_site` refuses every chain except the test chains.
+- Ask the user before you sign. Show the asset, the amount and the receiver.
+- Read the words from a private file with `read_words_file`. Wipe the seed after use.
+- For names, always use the checked result. A name that changed owner has no payment address until its new owner sets one.
+
+# Browser and WASM
+Source: browser.html
+
+The WASM package `p00r-sdk-wasm` makes keys, signs, encodes calls, decodes logs and checks names. It does not use the network. Your page does the requests.
+
+## What works in a browser {#limits}
+
+| Integration | From your own domain |
+|---|---|
+| Resolve a p00rname | **Works** with any Base Sepolia RPC that allows your page |
+| Read balances and orders on Base Sepolia | **Works** with the same RPC |
+| Make keys and sign typed data | **Works** offline |
+| Faucet, p00l relayer, swap desk, executor, our Zcash chain | **Does not work.** These are on the onion, and it sends no CORS headers |
+
+For the last row, do the work outside the page: a local program with the [Rust SDK](rust.html), or the [command line with `--json`](cli.html#scripts). We do not ship a proxy that connects a web page to the onion.
+
+Do not run one server that holds the keys of many users. Each user should keep their own words.
+
+## Build the package {#build}
+
+**It is not on npm, and there is no download.** Build it from the repository. You need Rust, the WASM target, and `wasm-bindgen-cli` at exactly 0.2.129:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.129 --locked
+git clone https://github.com/p00rtal/p00rtal
+cd p00rtal
+crates/p00r-sdk-wasm/build.sh "$PWD/out"
+```
+
+You get two builds:
+
+- `out/web/`: an ES module for pages: `p00r_sdk_wasm.js`, `p00r_sdk_wasm_bg.wasm` and the TypeScript types.
+- `out/node/`: the same for Node.
+
+Copy `out/web/` into your project, for example as `pkg/`. Serve the files over HTTP, because a page opened from a file cannot load the module. If your page has a Content Security Policy, `script-src` needs `'wasm-unsafe-eval'`.
+
+## Resolve a p00rname {#resolve}
+
+This is the simplest integration. It needs no invite code and no Tor. Also copy `web/app/names-resolve-example.mjs` from the repository.
+
+```js
+import init, * as sdk from './pkg/p00r_sdk_wasm.js';
+import { jsonRpc, resolveName } from './names-resolve-example.mjs';
+
+const REGISTRY = '0x1DBCE6262C5FAaf81b769D83E9e05b16775e466e';
+const ENDINGS = ['p00r', 'poor', 'pobre', 'pauvre'];
+
+await init();
+const rpc = jsonRpc('https://sepolia.base.org');
+const r = await resolveName(sdk, rpc, REGISTRY, ENDINGS, 'alice.p00r');
+
+if (!r.pay) console.log('this name has no payment address');
+else console.log(r.pay.target, r.pay.value, r.pay.public ? 'PUBLIC' : 'private');
+```
+
+- `r.pay.target` is `p00l`, `zcashShielded`, `zcashTransparent` or `evm`. Private targets come first.
+- When `r.pay.public` is true, tell the user before they pay: the payment is linked to the name.
+- A wallet that pays only some targets passes them: `{ supports: ['zcashShielded'] }` as the sixth argument.
+- The function throws `code: reason` for a name that is not claimed, expired or not valid.
+- The RPC learns which name you asked for. Use an RPC that you trust, or your own.
+
+For a p00l target, the value is a hash of the address, not the full address. To pay it, use `p00r pay alice.p00r pUSD 5` or the Rust function in [Pay a name](rust.html#pay).
+
+## Make test keys {#keys}
+
+```js
+const words = sdk.seedWords(crypto.getRandomValues(new Uint8Array(32)));
+const key = sdk.TabKey.fromSeedWords(words);
+console.log(key.address());
+```
+
+The same 24 words give the same address in `p00r` and in the web app. Show the words once, and never send them to a server. Do not put them in local storage.
+
+## Read a balance {#read}
+
+```js
+const TOKEN = '0x6965e34ec9dcb5773213c99c280f7a7c36879315';
+const data = sdk.calldata('balanceOf', { owner: key.address() });
+const word = await rpc('eth_call', [{ to: TOKEN, data }, 'latest']);
+console.log(Number(sdk.decodeWord(word)) / 1e8, 'test zZEC');
+```
+
+## Sign typed data {#sign}
+
+This signs an ERC-20 permit for test zZEC. It is an offline signature. It does nothing until someone sends it to the chain.
+
+```js
+const ESCROW = '0x33fde0e5cca61171d6c84a02f7b9990a51900604';
+const nonce = sdk.decodeWord(await rpc('eth_call', [{ to: TOKEN, data: sdk.calldata('permitNonce', { owner: key.address() }) }, 'latest']));
+const request = {
+  domain: { chainId: 84532, verifyingContract: TOKEN, name: 'Test zZEC (unbacked testnet)' },
+  message: { owner: key.address(), spender: ESCROW, value: '100000', nonce, deadline: Math.floor(Date.now() / 1000) + 1800 },
+};
+const signature = key.signTypedData('Permit', request);
+const digest = sdk.typedDataDigest('Permit', request);
+console.log(sdk.recover(digest, signature) === key.address());
+```
+
+With a user's own wallet, give `sdk.typedData('Permit', request)` to `eth_signTypedData_v4`.
+
+We checked the names in these examples against the source. We did not run them in a browser for this page.
+
+## More modules {#more}
+
+- `crates/p00r-pool-wasm/build.sh` builds the p00l wallet and its prover. For the live p00l, set `POOL_PARAMS=p2`. It can make a payment, but sending it needs the relayer on the onion.
+- `crates/p00r-zweb` is the Zcash wallet module. It has no build script of its own.
+
+The TypeScript file from your build lists every function. The web app in `web/app/` is the complete example.
+
+# Command reference
+Source: reference.html
+
+This page is the text of `p00r help`, cut into parts. It is copied from the source when the page is built. For examples, see [Command line](cli.html).
+
+## Usage {#usage}
+
+```text
+p00r: the visitor's command line for p00rtal, a bridge to shielded ZEC.
+Stage: private testnet (the Base test network, chain 84532, and our own Zcash test chain, behind
+a Tor onion). Unaudited. Test coins have no value.
+
+usage: p00r [options] <command>
+```
+
+## Words, faucet and balance {#commands-start}
+
+```text
+  words new --show            make 24 new words and show them once, with what they derive
+  words restore               read your 24 words and show what they derive (public parts only)
+  faucet claim <code|link|->  redeem an invitation code at the faucet: test zZEC and gas to your
+                              EVM address, then shielded test ZEC to your shielded address
+  balance                     ETH, tzZEC, pUSD, pBTC and pETH at your EVM address
+```
+
+## pool: private p00l payments {#commands-pool}
+
+```text
+  pool balance                your notes in the p00l, per asset (read from the p00l's logs)
+  pool deposit ASSET AMOUNT   from your EVM address into the p00l: a permit and a deposit signed
+                              here, sent by the house's pool relayer for its fee in ASSET
+  pool send TO ASSET AMOUNT   a private transfer inside the p00l; TO is a p00l address (full or
+                              short), a payment link, or a 0x address that registered one. The
+                              STARK proof is made on this machine; the relayer's fee is in tzZEC
+  pool withdraw ASSET AMOUNT  out of the p00l to your EVM address (--to 0x... for another);
+                              the amount and the address are public on the way out
+  pool register               publish your p00l key in the key registry, so your short p00l
+                              address, your 0x for p00ls (m/44'/60'/0'/0/1, not the trip key)
+                              and your p00rnames can be paid without a payment link. Signed
+                              here by that 0x, sent by the house executor (free; no code).
+                              Reads the registry first: says already published and sends
+                              nothing when it is. Public: the registry links that 0x to your
+                              short p00l address
+  pool register --check       only read the registry: published or not (no words signed)
+```
+
+## swap: the desk {#commands-swap}
+
+```text
+  swap FROM TO AMOUNT         the house's swap desk, quote first: the quote shown (the price,
+                              the spread, the sources' ages, the seconds it holds by the chain's
+                              clock), then "swap at this price? [y/N]" (or --yes). Only that
+                              quote is paid, never a second one; a quote that expires while the
+                              question is open is refused (run it again). Then your FROM to the
+                              house by a p00l transfer, its TO back the same way. Test assets
+                              with no value; you trust the house for the second transfer
+  swap quote FROM TO AMOUNT   only the desk's quote, shown; nothing is paid or proven (a real
+                              swap makes its fee note, when one is needed, before its quote)
+```
+
+## zec: the shielded wallet {#commands-zec}
+
+```text
+  zec address                 your shielded address on our Zcash test chain (utest1...)
+  zec balance                 scan our chain (from --birthday) for your shielded test ZEC: total,
+                              spendable now, and each note
+  zec send TO AMOUNT          shielded test ZEC to a unified address (utest1...), from one note;
+                              proven here, asked first (or --yes)
+```
+
+## bridge, escrow and orders {#commands-bridge}
+
+```text
+  bridge out AMOUNT           test zZEC to shielded test ZEC: 256 one-time receivers made in your
+                              wallet, a permit and an exit order signed here and sent by the
+                              house executor (sealed); then the fill and the ZEC followed
+                              (0.00025 to 0.01 tzZEC per exit on this stage)
+  bridge back [AMOUNT]        shielded test ZEC to test zZEC (default 0.008): a reserve on an LP's
+                              order, your payment to its receiver from your wallet, the Lane P
+                              proof made here at a final checkpoint (20-60 min: --wait, or
+                              `bridge status --wait` later), the claim kit, the fast payout.
+                              The record is kept from the moment the reserve is signed
+  bridge back --fill ID       adopt a fill already reserved for your address and not paid (the
+                              tab closed, or a run stopped before the fill was seen): rebuilt
+                              from the chain, paid and proven here while its pay window is open
+  bridge status               where your bridge back stands (with --wait: go on with it, a
+                              reserve still queued too); without a record, fills reserved for
+                              you and not paid (offered to pay, or --fill ID), and your orders
+  bridge cancel               your open exit: when it expires and what to do (--wait: wait for
+                              its zZEC to come back as credit; --order ID for one of several)
+  escrow withdraw             your credit in the escrow back to your address
+  orders                      your exit orders, fills, withdrawals, credit and balance
+```
+
+## name: read, claim, renew and release {#commands-name}
+
+```text
+  name resolve NAME           where a wallet pays NAME (any ending): p00l address hash, shielded
+                              and opt-in public addresses, each checked against the record;
+                              the private one first (p00l > shielded > transparent > EVM)
+  name show NAME              a p00rname's record on chain: owner, expiry, p00l address hash,
+                              Zcash address (no words needed)
+  name claim LABEL            claim LABEL.p00r for the words' name key (m/44'/60'/0'/0/2) and
+                              your short p00l address; signed here, sent by the house executor
+                              (needs your invite code: one name per code). Your p00l key must be
+                              published first (pool register): when it is not, p00r asks to
+                              publish it first (--register: without asking). LABEL: 3 to 63
+                              of a-z, 0-9 and hyphens (what the house's gate vouches)
+  name renew NAME             another year for a name your name key holds (open 30 days past
+                              its expiry); signed here, sent by the house executor
+  name release NAME           give a name up (asked first, or --yes): anyone with an invite code
+                              may claim it then
+```
+
+## name: transfer, set, delegate; and pay {#commands-name-more}
+
+```text
+  name transfer NAME 0x...    give a name your name key holds to another name key (asked first,
+                              or --yes); its payment records are cleared in the same step, so
+                              paying it by name fails until its new owner sets theirs (name set)
+  name set NAME FIELD VALUE   change one field of a name's record (asked first, or --yes):
+                              p00l (mine | none | 0x hash), zcash (mine | a shielded address |
+                              none), zcash-transparent and evm (PUBLIC: every payment to them is
+                              linked to the name; none clears), resolver (https:// or .onion URL)
+  name key                    your name key's address (index 2 of your words): what a name is
+                              transferred to
+  name delegate NAME          let the house's resolver hand out one-time 0x addresses for NAME:
+                              it gets your full p00l address, a receive seed for this name and
+                              the public key of your recovery branch (m/44'/60'/0'/1); it can
+                              make addresses that pay you, never spend
+  name receive-address NAME   a fresh one-time 0x address for NAME (anyone pays it like any 0x;
+                              swept into your p00l for a fee of at most 1 %)
+  pay NAME ASSET AMOUNT       a private transfer inside the p00l to a p00rname: to the p00l
+                              address of the chain's record (active), its key from the key
+                              registry; the house's resolver, when the site runs one, is checked
+                              against the record first. A name that changed owner after its
+                              record was set pays nothing until its new owner sets theirs
+```
+
+## mc: between Base and Arbitrum {#commands-mc}
+
+```text
+  mc send --from base --to arb --asset mUSD --amount 100 [--to-addr 0x...]
+                              an inter-EVM transfer through the multichain p00ls pilot (Base
+                              Sepolia and Arbitrum Sepolia p00ls, the Sepolia hub): a deposit on
+                              the source p00l and an exit to the other one (AMOUNT: a listed
+                              denomination of the route). Signed and sent here; asked first (or
+                              --yes). The house relayer then pushes, proves and finalizes (from
+                              Base: ~1.3 h + ~5 days) or executes (from Arbitrum: ~20-52 min),
+                              and forwards. --no-deposit: exit from what is already in the p00l;
+                              --push: push the route root yourself; --carry-fee AMOUNT.
+                              mc send --journey ID: a send that stopped goes on from its record
+  mc status                   where your latest journey stands (--journey ID for another): pushed,
+                              proven, at the hub, forwarded, delivered, claimable; who acts next,
+                              the earliest time and its source (--wait: until it is claimable)
+  mc claim                    the claim on the destination p00l, paid out to --to-addr as given
+                              to mc send (or kept in the p00l); --wait: wait for it first
+  mc push | forward | finalize | execute
+                              optional: the house relayer's steps, done yourself (push: anyone;
+                              forward: the pusher, anyone an hour after the root reached the hub;
+                              finalize: Base, once the house's proof has matured; execute:
+                              Arbitrum, once the assertion is confirmed)
+```
+
+## cache and help {#commands-other}
+
+```text
+  cache clear                 forget the saved read points of the p00ls' and the escrow's logs
+                              and the saved chunks of our Zcash chain (below)
+  help                        this text
+```
+
+## Assets, amounts and words {#assets-words}
+
+```text
+ASSET is tzZEC, pUSD, pBTC or pETH; AMOUNT in whole units (0.25; for zec and bridge also .25,
+as the tab's bridge fields read it). The pool relayer and the swap desk need your invite code:
+--code CODE, or P00R_CODE in the environment (never printed). The bridge needs none: the house
+executor takes signed intents.
+
+where the words come from (never from the command line):
+  --words-file PATH           a file only you can read (chmod 600)
+  (default)                   stdin: one line; on a terminal the typing is not shown
+```
+
+## Options: the site and the proxy {#options-site}
+
+```text
+  --base URL                  the site (env P00R_BASE; default its onion service). LOCAL TESTING:
+                              with P00R_LOCAL=1, http://127.0.0.1:PORT only, no proxy, and a
+                              local anvil (chain 31337) for its chain (web/app/run-waits.sh)
+  --proxy URL                 SOCKS5h proxy, socks5h://host:port (env P00R_PROXY). Without one:
+                              a Tor already running here (127.0.0.1:9050, then 9150), else
+                              p00r's own Tor, started for the run (no install needed; its state
+                              in the data directory's tor/, below; the first circuit takes a
+                              few seconds). No proxy, no request: p00r never connects directly.
+```
+
+## Options: output and address {#options-output}
+
+```text
+  --json                      machine-readable output
+  --show-words                words restore: print the words back (they are your keys)
+  --address 0x...             balance: of this address instead of your words'
+  --no-zec                    faucet claim: the EVM side only
+```
+
+## Options: mc {#options-mc}
+
+```text
+  --key-env NAME              mc: sign with the hex key in environment variable NAME instead of
+                              the words' EVM key (the pilot's stand-in verifier takes spends from
+                              its operator only; the key is never on the command line)
+  --mc-local DIR              mc: a local run's addresses-<chain>.json (mc-pilot.sh local), with
+                              --rpc-hub/--rpc-base/--rpc-arb http://127.0.0.1:PORT (loopback only)
+  --mc-set DIR                mc: another deployed set on the public test chains (the visitor
+                              p00ls, real proofs): its deploy's addresses-<chain>.json for
+                              11155111, 84532 and 421614 (421614's with fromBlockL2); a journey
+                              is refused on any other set than its own
+  --rpc-hub/--rpc-base/--rpc-arb URL
+                              mc: the chains' RPCs (env P00R_MC_RPC_HUB/_BASE/_ARB; default the
+                              pilot's publicnode endpoints, through --proxy)
+  --journey ID                mc: which journey (default the latest)
+```
+
+## Options: code, questions and registration {#options-pool}
+
+```text
+  --code CODE                 pool and swap: your invite code (env P00R_CODE)
+  --to 0x...                  pool withdraw: to this address instead of your words' EVM address
+  --yes                       swap, zec send, bridge out and back, name claim, release,
+                              transfer and set: no question before signing (swap: pays the
+                              quote as soon as it is shown)
+  --check                     pool register: read only
+  --register                  name claim: publish your p00l key first if it is not (pool
+                              register), without asking
+  -q                          faucet claim: no progress lines
+```
+
+## Options: saved data, zec and bridge {#options-bridge}
+
+```text
+  --no-cache                  pool, swap, zec, bridge, orders: read from the deploy block (the
+                              Zcash chain from the birthday's chunk), and neither read nor write
+                              a saved read point or chunk
+  --network N                 the Zcash network: p00rpriv (our own test chain, the default) or
+                              testnet (Zcash's public testnet), for a site that has an edition
+                              for it. Each has its own contracts, coins and saved files here; the
+                              same words make the same address on both, so make new words for
+                              each. testnet needs --birthday. mc and the words do not take it
+  --birthday N                zec and bridge: the height your Zcash wallet's scan starts at (the
+                              tab's birthday height, written under your words; env
+                              P00R_BIRTHDAY; default 0, the whole chain)
+  --wait                      bridge back and status: wait for the final checkpoint (20-60 min)
+                              and go on to the payout; bridge cancel: wait for the expiry
+  --max-wait S                bridge out: follow the fill and the ZEC for at most S seconds
+                              (default 3600, the order's hour); bridge back and status: wait for
+                              a reserve the house executor holds queued at most S seconds
+                              (default 600, the reserve's deadline)
+  --fill ID                   bridge back and status: the existing fill to adopt and pay
+  --order 0x...               bridge cancel: which open exit (default the latest)
+```
+
+## The saved read point and the keys {#saved}
+
+```text
+The saved read point: after a pool or swap command, the p00l's logs it read (public data, the
+same for every visitor: no words, keys or notes) and the block it read to are kept in
+$XDG_DATA_HOME/p00r (else ~/.local/share/p00r; mode 0700, files 0600), so the next command
+reads only the blocks after it, less 64 again for reorgs. Its notes are found again from those
+logs with your keys on each run, and the root is checked against the p00l's as always; a file
+that is damaged or disagrees is discarded, said, and the p00l read from its deploy block. The
+escrow's logs are kept the same way. Of our Zcash chain, the chunks of compact blocks that are
+final (more than 100 blocks under the tip) and the tree states at chunk starts are kept in
+zc-<chain>-<light client>/ there: the same public bytes every visitor downloads, trial-decrypted
+again with your keys on each run; a damaged file or a scan they disagree with discards them.
+A bridge back in progress is kept sealed to a key from your words (bridge-<chain>-<key id>.sealed:
+the reserve from the moment it is signed, then the fill, the LP's receivers, your payment's note
+and opening), removed when it ends or its reserve can no longer be mined.
+
+The EVM key is m/44'/60'/0'/0/0 of the words (any standard EVM wallet derives it from them);
+p00r never prints it and never writes a key or the words to disk.
+```
+
+# Networks and addresses
+Source: networks.html
+
+p00rtal uses two test networks: one public, one our own.
+
+| Side | Network | How you reach it |
+|---|---|---|
+| EVM | Base Sepolia, chain id 84532 | Through our onion, or any Base Sepolia RPC for reads |
+| Zcash | p00rtal's own Zcash test chain | Only through our onion |
+
+## Our Zcash chain is not Zcash's testnet {#zcash}
+
+**p00rtal does not work with Zcash's official testnet yet.** Support for it is planned for a later stage, the public testnet. There is no date.
+
+Today we mine our own small chain. It is closed to outside nodes. For you this means:
+
+- TAZ from an official testnet faucet cannot be used in p00rtal.
+- The web app can show a "get TAZ" card. Those coins are for your own testnet wallet, not for p00rtal.
+- Our shielded test ZEC cannot be sent to the official testnet. Never try to send it to an address from another wallet.
+- Normal Zcash testnet wallets and block explorers do not see our chain. Use `p00r zec balance` or the web app.
+- Our shielded addresses start with `utest1`. Official testnet unified addresses also start with `utest1`. The prefix does not tell you the chain.
+- Test ZEC comes from our faucet, or from a bridge out.
+
+### The plan for Zcash's testnet {#taz-plan}
+
+A plan for a second edition on Zcash's public testnet is in the repository. It is off by default. Nothing of it is deployed. The main app shows it as "coming soon" until its config names the edition.
+
+![Deployment diagram of the plan for Zcash's public testnet. One new box runs zebrad 8.0.0-rc.1 on the testnet, a light server and the workers, with the fronter off. New contracts on Base Sepolia, with their own test token, tazZEC. A second edition of the app under /testnet/app/, which charlie, an invited tester, reaches with a browser or with p00r --network testnet. The main app links to it only when its config.json names the edition. The private testnet's chain, boxes and contracts stay unchanged.](diagrams/taz-testnet.svg)
+
+## Read the live config first {#live}
+
+The site publishes its configuration at `/app/config.json` on the onion. Read addresses from there when your program starts. `Config::fetch` does this in Rust, and `p00r` does it on every run. We may deploy new contracts.
+
+The tables below are copied from files in the repository when this page is built. The committed copy of the config does not have the two registries. The live config has them, under `names` and `keyRegistry`.
+
+## Contracts on Base Sepolia {#contracts}
+
+| Contract | Address |
+|---|---|
+| Bridge escrow (`P00rtalEscrow`) | `0x33fde0e5cca61171d6c84a02f7b9990a51900604` |
+| Zcash light client (`ZcashLightClient`) | `0xb7d852a9262e771bd7e31ba411858022811ffed8` |
+| p00l (`PrivatePoolV2Split`) | `0x801df9e68aba0eae1c4d1ce432961aa209d73096` |
+| p00l deposit relay (`DepositRelay`) | `0x2fda96f5b27dd3ec006b61050fc0ba0d4c16bfbb` |
+| p00l proof verifier (`PoolStarkVerifierP2`) | `0x6a591040dfaa2b8367e0aac3d4265be79129c87c` |
+| p00l key registry (`P00lKeyRegistry`) | `0x1dd49b70773e4e2cfb338832b0e659cc59880ba8` |
+| Names (`P00rNameRegistry`) | `0x1DBCE6262C5FAaf81b769D83E9e05b16775e466e` |
+
+Start log reads at block 68236296 for the escrow and at block 68520384 for the p00l. Ask for at most 5000 blocks in one request.
+
+## Test assets {#assets}
+
+All have no value.
+
+| Symbol | Decimals | p00l asset id | Address |
+|---|---|---|---|
+| tzZEC (test zZEC) | 8 | 1 | `0x6965e34ec9dcb5773213c99c280f7a7c36879315` |
+| pUSD | 6 | 2 | `0xd30b58dfe983e65bedabd45ccd4471990200e1a5` |
+| pBTC | 8 | 3 | `0xa73babd56aeb014326eb77cdf667d1c7a0ed4c95` |
+| pETH | 18 | 4 | `0x56a5fb172403de08c986bd719e366462585aa24a` |
+
+## Limits {#limits}
+
+| Action | Limit |
+|---|---|
+| Bridge out | 0.00025 to 0.01 test zZEC for one exit |
+| Swap | 1 to 1,000 USD of test value; 10 swaps and 2,000 USD a day for one code |
+| Swap quote | one every 5 seconds, 200 a day |
+| p00l relayer | about 24 relayed actions a day for one code |
+| Name | one for each code; 3 to 63 characters |
+
+This run of the test network ends on 5 January 2027, 14:59 UTC. After that, the faucet gives no new coins and the contracts may be replaced.
+
+## Paths on the onion {#paths}
+
+The SDK uses these paths for you. This list helps you read its logs.
+
+| Path | Use |
+|---|---|
+| `/app/config.json` | addresses and settings |
+| `/rpc` | Base Sepolia JSON-RPC, read methods only |
+| `/faucet/v1/` | the faucet |
+| `/intent/v1/intent` | signed orders and name requests, sent by the project's executor |
+| `/poolrelay/v1/pool/relay` | the p00l relayer |
+| `/swapdesk/v1/swap` | the swap desk |
+| `/zc/v1/` | compact blocks of our Zcash chain |
+
+## Multichain pilot {#multichain}
+
+The pilot also uses Arbitrum Sepolia (421614) and Ethereum Sepolia (11155111). It is in testing, and no complete journey is recorded in the repository yet. Its addresses are in `crates/p00r-sdk/src/mc-pilot.json`.

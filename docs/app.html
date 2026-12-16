@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="A small program in Python or Node that makes one private payment. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>Build an app · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html" aria-current="page">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>Build an app</h1>
+<p>This small program shows your p00l balance, asks you, and makes one private payment. It is the same program in Python and in Node. It runs the <code>p00r</code> command and reads its JSON, so you compile nothing for it. You can copy the idea to any language.</p>
+<p>A p00l is a shielded pool. Inside it, the chain does not show who pays, who receives, or how much.</p>
+<p>Do you prefer Rust, with no other program to run? Use the <a href="starter.html">Rust starter</a>.</p>
+
+<h2 id="run">Run it</h2>
+<p><strong>1. Do the <a href="index.html#quick-start">quick start</a>.</strong> You need <code>p00r</code>, your words file and test coins. You also need Python 3 or Node. We tested with Python 3.12, Node 20 and Node 24. There are no packages to install.</p>
+<p><strong>2. Put coins in the p00l.</strong> The first line waits for your invite code and does not show it. Paste it and press Enter.</p>
+<pre tabindex="0" data-lang="sh"><code>read -rs P00R_CODE &amp;&amp; export P00R_CODE
+p00r --words-file ~/p00r-words.txt pool deposit tzZEC 0.02</code></pre>
+<p><strong>3. Save one file</strong> from below: <a href="#python"><code>pay.py</code></a> or <a href="#node"><code>pay.mjs</code></a>.</p>
+<p><strong>4. Pay.</strong> For a first test, pay yourself: replace <code>P00L_ADDRESS</code> with your full p00l address from <code>words restore</code>. The first balance read on a new wallet takes a few minutes. Run one of these lines:</p>
+<pre tabindex="0" data-lang="sh"><code>python3 pay.py ~/p00r-words.txt P00L_ADDRESS tzZEC 0.005
+node pay.mjs ~/p00r-words.txt P00L_ADDRESS tzZEC 0.005</code></pre>
+<p><em>It worked if</em> you see <code>paid:</code> and a transaction id. The receiver can also be a name, such as <code>alice.p00r</code>.</p>
+
+<h2 id="python">Python: <code>pay.py</code></h2>
+<p>It uses the standard library only.</p>
+<pre tabindex="0" data-lang="file"><code>"""One private payment inside a p00l, on the p00rtal private testnet. Test coins only.
+Usage: python3 pay.py WORDS_FILE TO ASSET AMOUNT   (the invite code in P00R_CODE)"""
+import json
+import os
+import subprocess
+import sys
+
+LIMIT = {"balance": 600, "send": 900}  # seconds
+
+
+class Failed(Exception):
+    pass
+
+
+def p00r(words_file, *args):
+    """Run p00r and return its JSON. Only p00r opens the words file."""
+    command = ["p00r", "--json", "--words-file", words_file, *args]
+    limit = int(os.environ.get("PAY_LIMIT_S", LIMIT[args[1]]))
+    try:
+        done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", timeout=limit)
+    except FileNotFoundError:
+        raise Failed("p00r is not on your PATH")
+    except subprocess.TimeoutExpired:
+        then = "Nothing was paid. Try again." if args[1] == "balance" else "The payment may have been sent."
+        raise Failed(f"p00r gave no answer in {limit // 60} minutes and was stopped. {then}")
+    if done.returncode != 0:
+        raise Failed(explain(done.stderr.strip()))
+    try:
+        return json.loads(done.stdout)
+    except ValueError:
+        raise Failed("p00r gave no clear answer")
+
+
+def explain(message):
+    if "no SOCKS proxy" in message or "no Tor:" in message or "Tor: could not start" in message:
+        return f"{message}\nTor does not work here. Start Tor, or try another network."
+    if "the pool relayer refused" in message:
+        return f"{message}\nThe relayer said no. The reason is in the line above."
+    return message
+
+
+def ask(question):
+    try:
+        return input(f"{question} [y/N] ").strip().lower() in ("y", "yes")
+    except EOFError:  # The end of the input is a no.
+        return False
+
+
+def main():
+    if len(sys.argv) != 5 or any(a.startswith("-") for a in sys.argv[1:]):
+        raise Failed("usage: python3 pay.py WORDS_FILE TO ASSET AMOUNT")
+    if not os.environ.get("P00R_CODE"):
+        raise Failed("put your invite code in P00R_CODE first")
+    words_file, to, asset, amount = sys.argv[1:]
+
+    print("Reading your p00l balance through Tor (minutes the first time)...")
+    for name, held in p00r(words_file, "pool", "balance")["assets"].items():
+        print(f"  {name}: {held['balance']}")
+
+    if not ask(f"Pay {amount} {asset} to {to}?"):
+        raise Failed("you said no: nothing was sent")
+
+    print("Paying. Do not close this window...")
+    try:
+        paid = p00r(words_file, "pool", "send", to, asset, amount)
+        print(f"paid: {paid['send']['tx']}")
+        print(f"{paid['balance']['asset']} left: {paid['balance']['inPool']}")
+    except (Failed, KeyError, KeyboardInterrupt) as why:
+        raise Failed(f"{why}\nRead your balance again before you pay again.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Failed as why:
+        sys.exit(f"pay: {why}")
+    except KeyboardInterrupt:
+        sys.exit("pay: stopped")</code></pre>
+
+<h2 id="node">Node: <code>pay.mjs</code></h2>
+<p>It uses Node's own modules only.</p>
+<pre tabindex="0" data-lang="file"><code>// One private payment inside a p00l, on the p00rtal private testnet. Test coins only.
+// Usage: node pay.mjs WORDS_FILE TO ASSET AMOUNT   (the invite code in P00R_CODE)
+import { spawnSync } from 'node:child_process';
+import { createInterface } from 'node:readline';
+
+const LIMIT = { balance: 600, send: 900 }; // seconds
+
+// Run p00r and return its JSON. Only p00r opens the words file.
+function p00r(wordsFile, ...args) {
+  const command = ['--json', '--words-file', wordsFile, ...args];
+  const limit = Number(process.env.PAY_LIMIT_S || LIMIT[args[1]]);
+  const done = spawnSync('p00r', command, { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', timeout: limit * 1000 });
+  if (done.error?.code === 'ENOENT') throw new Error('p00r is not on your PATH');
+  if (done.error?.code === 'ETIMEDOUT') {
+    const then = args[1] === 'balance' ? 'Nothing was paid. Try again.' : 'The payment may have been sent.';
+    throw new Error(`p00r gave no answer in ${Math.floor(limit / 60)} minutes and was stopped. ${then}`);
+  }
+  if (done.status !== 0) throw new Error(explain((done.stderr ?? '').trim()));
+  try {
+    return JSON.parse(done.stdout);
+  } catch {
+    throw new Error('p00r gave no clear answer');
+  }
+}
+
+function explain(message) {
+  if (/no SOCKS proxy|no Tor:|Tor: could not start/.test(message)) {
+    return `${message}\nTor does not work here. Start Tor, or try another network.`;
+  }
+  if (message.includes('the pool relayer refused')) {
+    return `${message}\nThe relayer said no. The reason is in the line above.`;
+  }
+  return message;
+}
+
+// The end of the input is a no.
+function ask(question) {
+  return new Promise((resolve) =&gt; {
+    const lines = createInterface({ input: process.stdin, output: process.stdout });
+    lines.on('close', () =&gt; resolve(false));
+    lines.question(`${question} [y/N] `, (answer) =&gt; {
+      resolve(/^y(es)?$/i.test(answer.trim()));
+      lines.close();
+    });
+  });
+}
+
+async function main(args) {
+  if (args.length !== 4 || args.some((a) =&gt; a.startsWith('-'))) {
+    throw new Error('usage: node pay.mjs WORDS_FILE TO ASSET AMOUNT');
+  }
+  if (!process.env.P00R_CODE) throw new Error('put your invite code in P00R_CODE first');
+  const [wordsFile, to, asset, amount] = args;
+
+  console.log('Reading your p00l balance through Tor (minutes the first time)...');
+  for (const [name, held] of Object.entries(p00r(wordsFile, 'pool', 'balance').assets)) {
+    console.log(`  ${name}: ${held.balance}`);
+  }
+
+  if (!(await ask(`Pay ${amount} ${asset} to ${to}?`))) throw new Error('you said no: nothing was sent');
+
+  console.log('Paying. Do not close this window...');
+  try {
+    const paid = p00r(wordsFile, 'pool', 'send', to, asset, amount);
+    console.log(`paid: ${paid.send.tx}`);
+    console.log(`${paid.balance.asset} left: ${paid.balance.inPool}`);
+  } catch (why) {
+    throw new Error(`${why.message}\nRead your balance again before you pay again.`);
+  }
+}
+
+main(process.argv.slice(2)).catch((why) =&gt; {
+  console.error(`pay: ${why.message}`);
+  process.exitCode = 1;
+});</code></pre>
+
+<h2 id="failures">When it fails</h2>
+<p>The program stops at the first problem and shows the message of <code>p00r</code>. It never tries a payment again by itself.</p>
+<div class="tw"><table><thead><tr><th>What happened</th><th>What to do</th></tr></thead><tbody>
+<tr><td>The person said no</td><td>Nothing was sent.</td></tr>
+<tr><td>Tor does not work</td><td>If it stops before the question, nothing was sent. See <a href="troubleshooting.html#tor">Tor problems</a>.</td></tr>
+<tr><td><code class="err">the pool relayer refused the …</code></td><td>The project's relayer said no. The message has the reason. See <a href="troubleshooting.html#p00l">p00l problems</a>.</td></tr>
+<tr><td><code class="err">the pool relayer did not answer the …</code></td><td>The payment may be sent, or not. Read the balance before you pay again.</td></tr>
+<tr><td>It says <em>gave no answer in … minutes and was stopped</em></td><td>At the balance: nothing was paid; try again. At the payment: it may be sent. Read the balance before you pay again.</td></tr>
+</tbody></table></div>
+<p>After any failed payment, run this first. If the balance went down, do not pay again:</p>
+<pre tabindex="0" data-lang="sh"><code>p00r --words-file ~/p00r-words.txt pool balance</code></pre>
+
+<h2 id="rules">Keep these rules in your app</h2>
+<ul>
+<li>Give <code>p00r</code> the path of the words file. Never open that file, and never ask a visitor for their words.</li>
+<li>Keep the invite code in <code>P00R_CODE</code>. On a command line, other programs could read it.</li>
+<li>Ask the person before each payment. With <code>--json</code>, <code>p00r pool send</code> pays at once and asks nothing.</li>
+<li>Pass the arguments as a list, not as one line for a shell. Refuse a receiver that starts with <code>-</code>.</li>
+<li>Amounts are text, such as <code>"0.005"</code>. Do not turn them into floating-point numbers.</li>
+</ul>
+
+<h2 id="change">What to change first</h2>
+<ul>
+<li>Replace the question with your own screen.</li>
+<li>Take the receiver and the amount from your app.</li>
+<li>Run another command: the <a href="reference.html">command reference</a> has them all.</li>
+</ul>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

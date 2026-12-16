@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Build the WASM package and use it in a web page. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>Browser and WASM · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html" aria-current="page">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>Browser and WASM</h1>
+<p>The WASM package <code>p00r-sdk-wasm</code> makes keys, signs, encodes calls, decodes logs and checks names. It does not use the network. Your page does the requests.</p>
+
+<h2 id="limits">What works in a browser</h2>
+<div class="tw"><table><thead><tr><th>Integration</th><th>From your own domain</th></tr></thead><tbody>
+<tr><td>Resolve a p00rname</td><td><strong>Works</strong> with any Base Sepolia RPC that allows your page</td></tr>
+<tr><td>Read balances and orders on Base Sepolia</td><td><strong>Works</strong> with the same RPC</td></tr>
+<tr><td>Make keys and sign typed data</td><td><strong>Works</strong> offline</td></tr>
+<tr><td>Faucet, p00l relayer, swap desk, executor, our Zcash chain</td><td><strong>Does not work.</strong> These are on the onion, and it sends no CORS headers</td></tr>
+</tbody></table></div>
+<p>For the last row, do the work outside the page: a local program with the <a href="rust.html">Rust SDK</a>, or the <a href="cli.html#scripts">command line with <code>--json</code></a>. We do not ship a proxy that connects a web page to the onion.</p>
+<p>Do not run one server that holds the keys of many users. Each user should keep their own words.</p>
+
+<h2 id="build">Build the package</h2>
+<p><strong>It is not on npm, and there is no download.</strong> Build it from the repository. You need Rust, the WASM target, and <code>wasm-bindgen-cli</code> at exactly 0.2.129:</p>
+<pre tabindex="0" data-lang="sh"><code>rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.129 --locked
+git clone https://github.com/p00rtal/p00rtal
+cd p00rtal
+crates/p00r-sdk-wasm/build.sh "$PWD/out"</code></pre>
+<p>You get two builds:</p>
+<ul>
+<li><code>out/web/</code>: an ES module for pages: <code>p00r_sdk_wasm.js</code>, <code>p00r_sdk_wasm_bg.wasm</code> and the TypeScript types.</li>
+<li><code>out/node/</code>: the same for Node.</li>
+</ul>
+<p>Copy <code>out/web/</code> into your project, for example as <code>pkg/</code>. Serve the files over HTTP, because a page opened from a file cannot load the module. If your page has a Content Security Policy, <code>script-src</code> needs <code>'wasm-unsafe-eval'</code>.</p>
+
+<h2 id="resolve">Resolve a p00rname</h2>
+<p>This is the simplest integration. It needs no invite code and no Tor. Also copy <code>web/app/names-resolve-example.mjs</code> from the repository.</p>
+<pre tabindex="0" data-lang="js"><code>import init, * as sdk from './pkg/p00r_sdk_wasm.js';
+import { jsonRpc, resolveName } from './names-resolve-example.mjs';
+
+const REGISTRY = '0x1DBCE6262C5FAaf81b769D83E9e05b16775e466e';
+const ENDINGS = ['p00r', 'poor', 'pobre', 'pauvre'];
+
+await init();
+const rpc = jsonRpc('https://sepolia.base.org');
+const r = await resolveName(sdk, rpc, REGISTRY, ENDINGS, 'alice.p00r');
+
+if (!r.pay) console.log('this name has no payment address');
+else console.log(r.pay.target, r.pay.value, r.pay.public ? 'PUBLIC' : 'private');</code></pre>
+<ul>
+<li><code>r.pay.target</code> is <code>p00l</code>, <code>zcashShielded</code>, <code>zcashTransparent</code> or <code>evm</code>. Private targets come first.</li>
+<li>When <code>r.pay.public</code> is true, tell the user before they pay: the payment is linked to the name.</li>
+<li>A wallet that pays only some targets passes them: <code>{ supports: ['zcashShielded'] }</code> as the sixth argument.</li>
+<li>The function throws <code>code: reason</code> for a name that is not claimed, expired or not valid.</li>
+<li>The RPC learns which name you asked for. Use an RPC that you trust, or your own.</li>
+</ul>
+<p>For a p00l target, the value is a hash of the address, not the full address. To pay it, use <code>p00r pay alice.p00r pUSD 5</code> or the Rust function in <a href="rust.html#pay">Pay a name</a>.</p>
+
+<h2 id="keys">Make test keys</h2>
+<pre tabindex="0" data-lang="js"><code>const words = sdk.seedWords(crypto.getRandomValues(new Uint8Array(32)));
+const key = sdk.TabKey.fromSeedWords(words);
+console.log(key.address());</code></pre>
+<p>The same 24 words give the same address in <code>p00r</code> and in the web app. Show the words once, and never send them to a server. Do not put them in local storage.</p>
+
+<h2 id="read">Read a balance</h2>
+<pre tabindex="0" data-lang="js"><code>const TOKEN = '0x6965e34ec9dcb5773213c99c280f7a7c36879315';
+const data = sdk.calldata('balanceOf', { owner: key.address() });
+const word = await rpc('eth_call', [{ to: TOKEN, data }, 'latest']);
+console.log(Number(sdk.decodeWord(word)) / 1e8, 'test zZEC');</code></pre>
+
+<h2 id="sign">Sign typed data</h2>
+<p>This signs an ERC-20 permit for test zZEC. It is an offline signature. It does nothing until someone sends it to the chain.</p>
+<pre tabindex="0" data-lang="js"><code>const ESCROW = '0x33fde0e5cca61171d6c84a02f7b9990a51900604';
+const nonce = sdk.decodeWord(await rpc('eth_call', [{ to: TOKEN, data: sdk.calldata('permitNonce', { owner: key.address() }) }, 'latest']));
+const request = {
+  domain: { chainId: 84532, verifyingContract: TOKEN, name: 'Test zZEC (unbacked testnet)' },
+  message: { owner: key.address(), spender: ESCROW, value: '100000', nonce, deadline: Math.floor(Date.now() / 1000) + 1800 },
+};
+const signature = key.signTypedData('Permit', request);
+const digest = sdk.typedDataDigest('Permit', request);
+console.log(sdk.recover(digest, signature) === key.address());</code></pre>
+<p>With a user's own wallet, give <code>sdk.typedData('Permit', request)</code> to <code>eth_signTypedData_v4</code>.</p>
+<p>We checked the names in these examples against the source. We did not run them in a browser for this page.</p>
+
+<h2 id="more">More modules</h2>
+<ul>
+<li><code>crates/p00r-pool-wasm/build.sh</code> builds the p00l wallet and its prover. For the live p00l, set <code>POOL_PARAMS=p2</code>. It can make a payment, but sending it needs the relayer on the onion.</li>
+<li><code>crates/p00r-zweb</code> is the Zcash wallet module. It has no build script of its own.</li>
+</ul>
+<p>The TypeScript file from your build lists every function. The web app in <code>web/app/</code> is the complete example.</p>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

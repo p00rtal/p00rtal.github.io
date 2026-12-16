@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="The real error messages and what to do. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>Troubleshooting · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html" aria-current="page">help</a></li>
+<li><a href="more.html">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>Troubleshooting</h1>
+<p>Find your message below. The text in the left column is from the source. The sign … stands for a value that changes.</p>
+<p>First checks, in this order:</p>
+<pre tabindex="0" data-lang="sh"><code>p00r balance --address 0x33fde0e5cca61171d6c84a02f7b9990a51900604
+p00r --words-file ~/p00r-words.txt words restore
+p00r --words-file ~/p00r-words.txt balance</code></pre>
+<p>The first command tests Tor and the site, with no keys. The second tests your words, with no network. The third tests both.</p>
+
+<h2 id="build">Build</h2>
+<div class="tw"><table><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody>
+<tr><td><code>p00r</code>: command not found</td><td>You opened a new terminal. Go to the folder <code>p00rtal/crates/p00r-cli</code> and run <code>export PATH="$PWD/target/release:$PATH"</code> again.</td></tr>
+<tr><td>Cargo does not know edition 2024</td><td>Your Rust is too old. Run <code>rustup update stable</code>.</td></tr>
+<tr><td>An error in a <code>-sys</code> package, or "linker not found"</td><td>Install a C compiler and the usual build tools of your system.</td></tr>
+<tr><td>A missing crate at a <code>../</code> path</td><td>You copied one folder. Keep the whole clone.</td></tr>
+<tr><td><code class="err">wasm-bindgen-cli …; the crate pins …</code></td><td>Install <code>wasm-bindgen-cli</code> 0.2.129 exactly.</td></tr>
+<tr><td>The build stops with no clear error</td><td>The machine may be out of memory. Try <code>cargo build --release --locked -j 2</code>.</td></tr>
+</tbody></table></div>
+
+<h2 id="tor">Tor and the site</h2>
+<div class="tw"><table><thead><tr><th>Message</th><th>What to do</th></tr></thead><tbody>
+<tr><td><code class="err">no SOCKS proxy at …: start Tor, or pass --proxy; p00r never connects directly</code></td><td>Nothing answers at the proxy that you gave. Start it. For <code>p00r</code>, you can also remove <code>--proxy</code> and <code>P00R_PROXY</code>, and it uses its own Tor.</td></tr>
+<tr><td><code class="err">socks5h://host:port only</code></td><td>Write <code>socks5h</code>, with the letter h.</td></tr>
+<tr><td><code class="err">Tor: could not start …; nothing is sent without it</code></td><td>Your network may block Tor. Try another network, or open Tor Browser and leave it open: <code>p00r</code> finds it on port 9150.</td></tr>
+<tr><td><code class="err">the site's config names chain …, not the private testnet's …</code></td><td>You gave another site with <code>--base</code> or <code>P00R_BASE</code>. Remove it.</td></tr>
+<tr><td><code class="err">no answer: waited … s for …, then gave up</code></td><td>The connection stalled. A read can be run again. After a payment or a signed send, read your balance or <code>p00r bridge status</code> before you send again.</td></tr>
+<tr><td>A request times out</td><td>Tor circuits fail sometimes. Run a read command again. For a bridge, run <code>p00r bridge status</code> first. If it fails for many minutes, our server may be down: open an issue.</td></tr>
+</tbody></table></div>
+
+<h2 id="words">Words</h2>
+<div class="tw"><table><thead><tr><th>Message</th><th>What to do</th></tr></thead><tbody>
+<tr><td><code class="err">lets others read it; run `chmod 600 …` first</code></td><td>Run that command. The file must be yours and private.</td></tr>
+<tr><td><code class="err">not a regular file (a link or a device is refused)</code></td><td>Use a normal file, not a link.</td></tr>
+<tr><td><code class="err">Check the spelling and the order against your paper.</code></td><td>The file must hold 24 words only. Remove the numbers.</td></tr>
+<tr><td><code class="err">the words are never taken from the command line</code></td><td>Use <code>--words-file</code>.</td></tr>
+</tbody></table></div>
+
+<h2 id="code">Invite code</h2>
+<div class="tw"><table><thead><tr><th>Message</th><th>What to do</th></tr></thead><tbody>
+<tr><td><code class="err">the pool relayer and the swap desk need your invite code</code></td><td>Set <code>P00R_CODE</code> in this terminal. A new terminal does not have it.</td></tr>
+<tr><td><code class="err">that is not an invite code (… characters there)</code></td><td>You pasted something else, for example an address.</td></tr>
+<tr><td><code class="err">the pool relayer did not accept that code: use the invite code from your invitation</code></td><td>Check the code. If it is correct, ask 0xoucan by direct message on the forum. Do not post the code.</td></tr>
+</tbody></table></div>
+
+<h2 id="faucet">Faucet</h2>
+<p>The command prints <code>Not paid:</code> and one of these:</p>
+<div class="tw"><table><thead><tr><th>code</th><th>what the tool says</th></tr></thead><tbody>
+<tr><td><code>unknown_code</code></td><td>the faucet does not know this code, or it was used already: each code pays once</td></tr>
+<tr><td><code>bad_code</code></td><td>that is not a faucet code: p00r- and 32 characters 0-9 and a-f</td></tr>
+<tr><td><code>no_slot_for_role</code></td><td>this code has no place left to redeem</td></tr>
+<tr><td><code>tree_full</code></td><td>the invitations this code belongs to are all used</td></tr>
+<tr><td><code>already_registered</code></td><td>this code was redeemed already</td></tr>
+<tr><td><code>run_ended</code></td><td>the demo's run has ended: the faucet gives no new coins</td></tr>
+<tr><td><code>rate_limited</code></td><td>the faucet is taking many requests; try again in a few minutes</td></tr>
+<tr><td><code>busy</code></td><td>the faucet is busy; try again in a minute</td></tr>
+<tr><td><code>cap_reached</code> <code>daily_cap_reached</code></td><td>the faucet has paid what it can for today; try again tomorrow (UTC)</td></tr>
+<tr><td><code>float_low</code></td><td>the faucet is low on test coins; the project tops it up by hand, try again later</td></tr>
+<tr><td><code>bad_address</code></td><td>the faucet refused your address</td></tr>
+<tr><td><code>bad_pow</code></td><td>the faucet did not accept the proof of work; ask again</td></tr>
+<tr><td><code>stale_ts</code></td><td>this machine's clock is more than two minutes off; set it and ask again</td></tr>
+<tr><td><code>not_invited</code></td><td>the faucet does not know this run's key for your code; ask the project for a new code</td></tr>
+<tr><td><code>role_not_paid</code></td><td>your code's role is not paid in this kind of coin</td></tr>
+<tr><td><code>replayed_request</code></td><td>the faucet saw this request already; ask again</td></tr>
+</tbody></table></div>
+<p>If the faucet paid before and you lost the output, run <code>p00r balance</code> and <code>p00r zec balance</code>. The coins may be there.</p>
+
+<h2 id="p00l">p00l</h2>
+<div class="tw"><table><thead><tr><th>Message</th><th>What to do</th></tr></thead><tbody>
+<tr><td><code class="err">note in your p00l wallet: every relayer fee is paid in …, so deposit a little … first</code></td><td>Run <code>p00r pool deposit tzZEC 0.02</code>.</td></tr>
+<tr><td><code class="err">not started: …max now: …</code></td><td>One payment uses at most two notes, and needs its fee. Send the amount that the message gives, or less.</td></tr>
+<tr><td><code class="err">the key of this short p00l address is not published in the key registry: ask the recipient for a payment link</code></td><td>The receiver runs <code>p00r pool register</code>, or sends you the full address.</td></tr>
+<tr><td><code class="err">the pool relayer refused the …</code> with <code>rate_limited</code></td><td>The code used its relays for the day. Wait until the limit resets, or use the code and wallet of another person in your team.</td></tr>
+<tr><td><code class="err">: not started</code> after <code class="err">this site's p00l takes … proofs</code></td><td>Your build is for another version of the p00l. Update the repository and build again.</td></tr>
+<tr><td><code class="err">was sent but reverted on chain (…)</code></td><td>Nothing moved in the p00l. Run <code>p00r pool balance</code>, then try again.</td></tr>
+</tbody></table></div>
+
+<h2 id="swap">Swap desk</h2>
+<p>If you paid and the answer did not arrive, do not swap again at once. Wait a few minutes and read <code>p00r pool balance</code>.</p>
+<h3 id="swap-price">Swap desk: prices and limits</h3>
+<p>The message starts with <code class="err">the swap desk said no: …</code> These reasons are about the price, the amount or the day's limits:</p>
+<div class="tw"><table><thead><tr><th>code</th><th>what the tool says</th></tr></thead><tbody>
+<tr><td><code>stale_price</code></td><td>A price feed is older than its limit: the desk does not quote on an old price. Try again in a few minutes.</td></tr>
+<tr><td><code>no_price</code></td><td>A price feed did not answer: no quote without a price. Try again in a minute.</td></tr>
+<tr><td><code>bad_price</code></td><td>A price feed answered something impossible: no quote. Try again later, or tell the project.</td></tr>
+<tr><td><code>sources_disagree</code></td><td>The desk's two price sources disagree by more than its spread: no quote. Try again in a few minutes.</td></tr>
+<tr><td><code>too_small</code></td><td>Under 1 USD of value: a swap that small would be eaten by fees. Swap a larger amount.</td></tr>
+<tr><td><code>too_large</code></td><td>Over 1,000 USD of value in one swap. Swap less, or in several swaps.</td></tr>
+<tr><td><code>day_limit</code></td><td>Over 2,000 USD of value today for your code. Swap less, or again tomorrow (UTC).</td></tr>
+<tr><td><code>swaps_limit</code></td><td>Ten swaps today for your code already. Swap again tomorrow (UTC).</td></tr>
+<tr><td><code>quote_rate</code></td><td>One quote every 5 seconds, 200 a day: wait a few seconds and try again.</td></tr>
+<tr><td><code>visitor_out_limit</code></td><td>Over what the desk pays your code of that asset in a day. Ask for less of it, another asset, or again tomorrow (UTC).</td></tr>
+<tr><td><code>desk_out_limit</code></td><td>The desk has paid out its day's share of that asset. Pick another asset, or again tomorrow (UTC).</td></tr>
+<tr><td><code>house_short</code></td><td>The house cannot pay that much of the asset right now. Ask for less, or another asset.</td></tr>
+</tbody></table></div>
+<h3 id="swap-other">Swap desk: other reasons</h3>
+<p>These also come after <code>the swap desk said no:</code>.</p>
+<div class="tw"><table><thead><tr><th>code</th><th>what the tool says</th></tr></thead><tbody>
+<tr><td><code>not_accepted</code></td><td>The desk does not take that pair right now. Pick another pair.</td></tr>
+<tr><td><code>bad_pay_to</code></td><td>The desk could not read your p00l address (it takes the full address, version 4).</td></tr>
+<tr><td><code>chain_unavailable</code></td><td>The desk could not read the chain just now. Try again in a minute.</td></tr>
+<tr><td><code>desk_down</code></td><td>The house's swap desk does not answer right now. Try again in a minute; deposit, send and withdraw work without it.</td></tr>
+<tr><td><code>rate_limited</code></td><td>Too many requests from this code just now: wait a minute and try again.</td></tr>
+<tr><td><code>bad_code</code></td><td>The swap desk did not accept that code: use the invite code from your invitation.</td></tr>
+</tbody></table></div>
+
+<h2 id="bridge">Bridge</h2>
+<div class="tw"><table><thead><tr><th>Message</th><th>What to do</th></tr></thead><tbody>
+<tr><td><code class="err">on the test network the house LP pays an exit in one fill of … to … test zZEC: choose an amount in that range</code></td><td>Use 0.00025 to 0.01.</td></tr>
+<tr><td><code class="err">you hold … test zZEC, less than …: get test coins first</code></td><td>Redeem your code, or use a smaller amount. Coins in the p00l do not count: withdraw them first.</td></tr>
+<tr><td><code class="err">has no single spendable note of …</code></td><td>One note must cover the amount and the fee. Use a smaller amount. A new note also needs some blocks before you can spend it.</td></tr>
+<tr><td><code class="err">a bridge back of these words is not finished …</code></td><td>Run <code>p00r bridge status --wait</code>. Do not start a new one.</td></tr>
+<tr><td><code class="err">no LP opened an entry order with room for …</code></td><td>Nothing was signed. Try a smaller amount, or later.</td></tr>
+<tr><td><code class="err">the order was not returned 30 minutes after its expiry …</code></td><td>Run <code>p00r orders</code> and open an issue.</td></tr>
+</tbody></table></div>
+
+<h2 id="names">Names</h2>
+<p><code class="err">changed owner and has no payment address yet; nothing sent</code> means that the name was transferred. Its new owner must run <code>p00r name set alice.p00r p00l mine</code>.</p>
+<h3 id="names-record">Names: refused because of the record</h3>
+<p>The command prints <code>not claimed:</code> or <code>not done:</code>, and one of these:</p>
+<div class="tw"><table><thead><tr><th>code</th><th>what the tool says</th></tr></thead><tbody>
+<tr><td><code>nonce_used</code></td><td>That intent's nonce is spent: the record moved on. Read the name again and press again.</td></tr>
+<tr><td><code>nonce_gap</code></td><td>The registry takes exactly the record's next nonce, and another intent for this name is ahead of this one. Read the name again, wait for the other to land, and press again.</td></tr>
+<tr><td><code>wrong_generation</code></td><td>Signed under an earlier claim of this label (its generation moved on): the name was released or claimed again. Read it again.</td></tr>
+<tr><td><code>not_active</code></td><td>The name is not active (never claimed, expired, or released; a renewal has 30 days of grace).</td></tr>
+<tr><td><code>not_owner</code></td><td>Your name key is not this name's owner.</td></tr>
+<tr><td><code>taken</code></td><td>Someone holds this name.</td></tr>
+<tr><td><code>reserved</code></td><td>This label is reserved by the registry.</td></tr>
+<tr><td><code>reserved_for_ens</code></td><td>During the sunrise this label is held for the holder of the same .eth name: they claim it with the sunrise.</td></tr>
+<tr><td><code>not_sunrise</code></td><td>The sunrise is over: claim the name the usual way.</td></tr>
+<tr><td><code>not_ens_owner</code></td><td>The signature is not from the holder of the .eth name (as the registry's ENS source reads it).</td></tr>
+<tr><td><code>outside_window</code></td><td>A deadline is too near or too far: sign again (the holder's signature too, for a sunrise).</td></tr>
+</tbody></table></div>
+<h3 id="names-other">Names: refused for another reason</h3>
+<p>These also come after <code>not claimed:</code> or <code>not done:</code>.</p>
+<div class="tw"><table><thead><tr><th>code</th><th>what the tool says</th></tr></thead><tbody>
+<tr><td><code>no_code</code></td><td>A claim needs your invite code.</td></tr>
+<tr><td><code>invite_used</code></td><td>This invite code already claimed a name: one name per invite code.</td></tr>
+<tr><td><code>label_locked</code></td><td>The gate vouched this label for another code in the last 24 hours. Try again later or pick another label.</td></tr>
+<tr><td><code>label_not_vouched</code></td><td>The gate does not vouch for this label (too short, or not a plain label). Pick another.</td></tr>
+<tr><td><code>label_lookalike</code></td><td>This label reads like a name someone holds (a digit for a letter, rn for m, vv for w): pick another.</td></tr>
+<tr><td><code>key_not_published</code></td><td>Your p00l key is not published in the key registry yet: a name points at a published short p00l address. Publish it first, then claim.</td></tr>
+<tr><td><code>not_our_gate</code></td><td>This executor is not the registry's gate: claims go through another house.</td></tr>
+<tr><td><code>bad_signature</code></td><td>The executor could not check the signature. Start again (reload the page, or run the command again).</td></tr>
+<tr><td><code>bad_label</code></td><td>The registry's filter refuses this label.</td></tr>
+<tr><td><code>bad_message</code></td><td>The executor could not read the intent. Start again (reload the page, or run the command again).</td></tr>
+<tr><td><code>bad_code</code></td><td>The executor did not accept that code: use the invite code from your invitation.</td></tr>
+<tr><td><code>unsupported_kind</code></td><td>This house does not take names yet.</td></tr>
+<tr><td><code>chain_unavailable</code></td><td>The executor could not read the chain just now. Press again in a minute.</td></tr>
+<tr><td><code>rate_limited</code></td><td>Too many requests just now: wait a minute and press again.</td></tr>
+</tbody></table></div>
+
+<h2 id="browser">Browser</h2>
+<div class="tw"><table><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody>
+<tr><td>A CORS error for an <code>.onion</code> address</td><td>This cannot work from your own page. See <a href="browser.html#limits">what works in a browser</a>.</td></tr>
+<tr><td>The browser refuses to compile WebAssembly</td><td>Add <code>'wasm-unsafe-eval'</code> to <code>script-src</code> in your Content Security Policy.</td></tr>
+<tr><td>The module does not load from a file</td><td>Serve the folder: <code>python3 -m http.server</code>.</td></tr>
+<tr><td>The RPC refuses <code>eth_getLogs</code></td><td>Give a smaller block range as the seventh argument of <code>resolveName</code>, for example 1000.</td></tr>
+<tr><td>The web app shows only a line about script</td><td>Tor Browser is at the "Safest" level. Use "Standard".</td></tr>
+</tbody></table></div>
+
+<h2 id="help">Ask for help</h2>
+<p>Open an issue on <a href="https://github.com/p00rtal/p00rtal/issues">GitHub</a>. Give the command, the full message, your system and your commit (<code>git rev-parse --short HEAD</code>). Issues are public: never put your words, your code or a key in one.</p>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

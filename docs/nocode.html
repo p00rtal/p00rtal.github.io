@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="One real action in the web app, without code. p00rtal developer docs; private testnet, test coins only, unaudited.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="copy.js" defer></script>
+<title>No code: try it in your browser · p00rtal developer docs</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="home" href="index.html"><img src="icon.svg" alt="" width="24" height="24">p00rtal developer docs</a>
+<nav aria-label="Pages"><ul>
+<li><a href="index.html">hacker's kit</a></li>
+<li><a href="nocode.html" aria-current="page">no code</a></li>
+<li><a href="cli.html">command line</a></li>
+<li><a href="app.html">build an app</a></li>
+<li><a href="troubleshooting.html">help</a></li>
+<li><a href="more.html">more</a></li>
+</ul></nav>
+<p class="stage">stage: private testnet. Test coins with no value. Unaudited.</p>
+</header>
+<main id="main">
+<h1>No code: try it in your browser</h1>
+<p>You can do one real action in the web app, with no code. It takes a few minutes. You need an <a href="access.html#code">invite code</a>: a personal code that gets you free test coins.</p>
+
+<h2 id="open">1. Open the app</h2>
+<p>Install <a href="https://www.torproject.org/download/">Tor Browser</a>, start it and press "Connect". Keep the "Standard" security level. Then open this address:</p>
+<pre tabindex="0" data-lang="text"><code>http://45ljqkgcrffiv6pfmdnba56kzhjci4p5qwf2ipgmu3r7rb2srjb4s7id.onion/app/</code></pre>
+<p><em>It worked if</em> the top line says "stage: private testnet". The first visit can be slow.</p>
+<p>It also works in Tor Browser for Android. We have not tested an iPhone.</p>
+
+<h2 id="keys">2. Make your test keys</h2>
+<ol>
+<li>Press <code class="ui">connect wallet</code>, then <code class="ui">make my 24 words</code>.</li>
+<li>Write the 24 words and the birthday height on paper. The words are your keys. The height is a number that makes a later visit faster.</li>
+<li>Press <code class="ui">I wrote them down</code>. Type the two words that the app asks for.</li>
+</ol>
+<p><em>It worked if</em> the app says <code class="ui">Saved. The bridge is open.</code></p>
+<p>Keep the tab open. If you close it, the app forgets your keys, and you need your paper.</p>
+
+<h2 id="coins">3. Get test coins</h2>
+<p>Press <code class="ui">get test coins</code> and paste your invite code. Wait about a minute on a PC, or two on a phone.</p>
+<p><em>It worked if</em> you see a balance of test zZEC. This is a test copy of ZEC on Base. It has no value.</p>
+
+<h2 id="bridge">4. Cross the bridge</h2>
+<ol>
+<li>Choose "out" at the top of the card.</li>
+<li>Type an amount from 0.00025 to 0.01.</li>
+<li>Press <code class="ui">bridge to shielded ZEC</code>.</li>
+</ol>
+<p><em>It worked if</em> the tracker moves from "locked" to "paid". You then have shielded test ZEC, and nobody can see its amount on the Zcash side. This often takes one or two minutes.</p>
+
+<h2 id="next">What you can make</h2>
+<ul>
+<li>A guide or a video of these four steps, in Russian, Kazakh or Spanish.</li>
+<li>A better design of one screen, with what you found hard.</li>
+<li>A picture that explains what is public and what is hidden. <a href="safety.html#privacy">Here are the facts.</a></li>
+</ul>
+<p>For the challenge, your project needs one real action. <a href="ideas.html#rules">See the rules.</a></p>
+<p>Never show your 24 words or your invite code in a video. If something stops, the app says why. You can also ask in <a href="https://github.com/p00rtal/p00rtal/issues">an issue</a>.</p>
+</main>
+<footer>
+<p>By 0xoucan. Code: <a href="https://github.com/p00rtal/p00rtal">github.com/p00rtal/p00rtal</a>, MIT OR Apache-2.0. Fonts: OFL-1.1.</p>
+<p>No cookies, no tracking, nothing loaded from elsewhere.</p>
+<p>For AI tools: <a href="llms.txt">llms.txt</a> and <a href="llms-full.txt">llms-full.txt</a>.</p>
+<p>have f00n staying p00r</p>
+</footer>
+</body>
+</html>

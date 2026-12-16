@@ -1,0 +1,26 @@
+# p00rtal developer docs
+
+> How to build on p00rtal, a bridge to shielded ZEC, and its p00ls: the command line, the Rust SDK and the web package. Stage: private testnet. Test coins only. Unaudited.
+
+Every page is also in llms-full.txt, as Markdown. Read the live config at /app/config.json on the onion before you use an address.
+
+## Start
+
+- [Hacker's kit](index.html): From nothing to one real action, then to your own project.
+- [No code: try it in your browser](nocode.html): One real action in the web app, without code.
+- [Command line](cli.html): Get p00r and run every command.
+- [Build an app](app.html): A small program in Python or Node that makes one private payment.
+- [Troubleshooting](troubleshooting.html): The real error messages and what to do.
+- [More pages](more.html): Every other page, in two groups.
+
+## More pages
+
+- [Ideas, rules and mistakes](ideas.html): What to build, the full rules of the challenge, and what to avoid.
+- [What you can build on](build-on.html): Every action with its command or function, and what does not exist.
+- [Get access](access.html): Invite codes, the onion address, and Tor.
+- [Safety and status](safety.html): What is tested, what is not, and what is not private.
+- [Starter app in Rust](starter.html): A small complete program for one private payment.
+- [Rust SDK](rust.html): Use the p00rtal flows as library calls.
+- [Browser and WASM](browser.html): Build the WASM package and use it in a web page.
+- [Command reference](reference.html): The help text of p00r, in parts.
+- [Networks and addresses](networks.html): Chains, contracts, assets and limits.
